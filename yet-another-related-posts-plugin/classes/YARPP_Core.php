@@ -286,8 +286,12 @@ class YARPP {
 		$relevant_current_options        = array_intersect_key( $current_options, $clear_cache_options );
 		$new_options_which_require_flush = array_diff_assoc( $relevant_options, $relevant_current_options );
 
+		// Saved lists have enough posts for the larger of the two limits. See YARPP_Cache::sql().
+		$saved_length = max( (int) $current_options['limit'], (int) $current_options['rss_limit'] );
+
 		if ( count( $new_options_which_require_flush )
 			|| ( $new_options['limit'] > $current_options['limit'] )
+			|| ( (int) $new_options['rss_limit'] > $saved_length )
 			|| ( $new_options['weight'] != $current_options['weight'] )
 			|| ( $new_options['exclude'] != $current_options['exclude'] )
 			|| ( $new_options['require_tax'] != $current_options['require_tax'] )
@@ -529,26 +533,6 @@ class YARPP {
 		return $this->db_schema->title_column_has_index() && $this->db_schema->content_column_has_index();
 	}
 
-	public function diagnostic_hidden_metaboxes() {
-		global $wpdb;
-		$raw = $wpdb->get_var(
-			"SELECT meta_value FROM $wpdb->usermeta " .
-			"WHERE meta_key = 'metaboxhidden_settings_page_yarpp' " .
-			'ORDER BY length(meta_value) ASC LIMIT 1'
-		);
-
-		if ( ! $raw ) {
-			return $this->default_hidden_metaboxes;
-		}
-
-		$list = maybe_unserialize( $raw );
-		if ( ! is_array( $list ) ) {
-			return $this->default_hidden_metaboxes;
-		}
-
-		return implode( '|', $list );
-	}
-
 	public function diagnostic_post_thumbnails() {
 		return current_theme_supports( 'post-thumbnails', 'post' );
 	}
@@ -659,6 +643,24 @@ class YARPP {
 	public function enqueue_thumbnails( $dimensions ) {
 		_deprecated_function( 'YARPP::enqueue_thumbnails', '5.11.0', 'YARPP::enqueue_thumbnails_stylesheet' );
 		return $this->enqueue_thumbnails_stylesheet( $dimensions );
+	}
+
+	/**
+	 * Loads the styles shared by all templates, such as the heading.
+	 *
+	 * @since 5.30.12
+	 */
+	public function enqueue_related_stylesheet() {
+		wp_register_style( 'yarppRelatedCss', plugins_url( '/style/related.css', YARPP_MAIN_FILE ), array(), YARPP_VERSION );
+		/**
+		 * Filter to allow dequeing of related.css.
+		 *
+		 * @param boolean default true
+		 */
+		$enqueue_related_style = apply_filters( 'yarpp_enqueue_related_style', true );
+		if ( true === $enqueue_related_style ) {
+			wp_enqueue_style( 'yarppRelatedCss' );
+		}
 	}
 
 	/**
@@ -903,11 +905,16 @@ class YARPP {
 		$option_keys[] = 'ad_hoc_caching';
 		$option_keys[] = 'excerpt_len';
 		$option_keys[] = 'show_score';
-		if ( count( $option_keys ) ) {
-			// This sanitization is sufficient because $option_keys are hardcoded above.
-			$in = "('yarpp_" . join( "', 'yarpp_", $option_keys ) . "')";
-			$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name IN {$in}" );
+		$option_names  = array();
+		foreach ( $option_keys as $option_key ) {
+			$option_names[] = 'yarpp_' . $option_key;
 		}
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->options} WHERE option_name IN (" . implode( ', ', array_fill( 0, count( $option_names ), '%s' ) ) . ')',
+				$option_names
+			)
+		);
 	}
 
 	public function upgrade_3_4b5() {
@@ -1275,7 +1282,6 @@ class YARPP {
 			'diagnostics' => array(
 				'myisam_posts'        => $this->diagnostic_myisam_posts(),
 				'fulltext_indices'    => $this->diagnostic_fulltext_indices(),
-				'hidden_metaboxes'    => $this->diagnostic_hidden_metaboxes(),
 				'post_thumbnails'     => $this->diagnostic_post_thumbnails(),
 				'happy'               => $this->diagnostic_happy(),
 				'using_thumbnails'    => $this->diagnostic_using_thumbnails(),
@@ -1360,11 +1366,19 @@ class YARPP {
 		return $data;
 	}
 
+	/**
+	 * Prints data in a human readable format, escaped for HTML output.
+	 *
+	 * @param mixed $data
+	 */
 	public function pretty_echo( $data ) {
 		echo '<pre>';
 		$formatted = print_r( $data, true );
 		$formatted = str_replace( array( 'Array', '(', ')', "\n    " ), array( '', '', '', "\n" ), $formatted );
-		echo preg_replace( "/\n\s*\n/u", "\n", $formatted );
+		$formatted = preg_replace( "/\n[ \t\r\n]*\n/", "\n", $formatted );
+		// print_r() indents by 8 spaces per level. Use 4 so that nested values are easier to read.
+		$formatted = preg_replace( '/(?:^|\G) {8}/m', '    ', $formatted );
+		echo esc_html( trim( $formatted, "\n" ) );
 		echo '</pre>';
 	}
 
@@ -1450,16 +1464,7 @@ class YARPP {
 				$args['template'] .= '.php';
 			}
 		}
-		wp_register_style( 'yarppRelatedCss', plugins_url( '/style/related.css', YARPP_MAIN_FILE ), array(), YARPP_VERSION );
-		/**
-		 * Filter to allow dequeing of related.css.
-		 *
-		 * @param boolean default true
-		 */
-		$enqueue_related_style = apply_filters( 'yarpp_enqueue_related_style', true );
-		if ( true === $enqueue_related_style ) {
-			wp_enqueue_style( 'yarppRelatedCss' );
-		}
+		$this->enqueue_related_stylesheet();
 
 		if ( is_numeric( $reference_ID ) ) {
 			$reference_ID = (int) $reference_ID;
@@ -1474,7 +1479,7 @@ class YARPP {
 			$reference_ID = $the_post;
 		}
 
-		$this->setup_active_cache( $args );
+		$this->setup_active_cache( $args, $reference_ID );
 
 		$options = array(
 			'limit',
@@ -1681,6 +1686,7 @@ class YARPP {
 			$output .=
 				'<p>' .
 					sprintf(
+						/* translators: %s: address of the YARPP website */
 						__(
 							"Powered by <a href='%s' title='WordPress Related Posts' target='_blank'>YARPP</a>.",
 							'yet-another-related-posts-plugin'
@@ -1718,7 +1724,7 @@ class YARPP {
 			$reference_ID = $the_post;
 		}
 
-		$this->setup_active_cache( $args );
+		$this->setup_active_cache( $args, $reference_ID );
 
 		$options = array( 'limit', 'order' );
 		extract( $this->parse_args( $args, $options ) );
@@ -1784,7 +1790,7 @@ class YARPP {
 			$reference_ID = $the_post;
 		}
 
-		$this->setup_active_cache( $args );
+		$this->setup_active_cache( $args, $reference_ID );
 
 		$cache_status = $this->active_cache->enforce( $reference_ID, false, $args );
 
@@ -1903,6 +1909,11 @@ class YARPP {
 			}
 		}
 
+		// Same for "threshold", which may be a decimal.
+		if ( isset( $args['threshold'] ) && ! is_numeric( $args['threshold'] ) ) {
+			unset( $args['threshold'] );
+		}
+
 		$r = array();
 		foreach ( $options as $option ) {
 			if ( $args['domain'] === 'rss'
@@ -1919,15 +1930,45 @@ class YARPP {
 				$r[ $option ] = $default;
 			}
 
-			if ( $option === 'weight' && ! isset( $r[ $option ]['tax'] ) ) {
-				$r[ $option ]['tax'] = array();
+			// These must be arrays of whole numbers. Use the default if they aren't arrays, such as after invalid JSON.
+			if ( 'weight' === $option || 'require_tax' === $option ) {
+				$value = is_array( $r[ $option ] ) ? $r[ $option ] : (array) $default;
+
+				$r[ $option ] = $this->only_integers( $value );
+				if ( 'weight' === $option ) {
+					$r[ $option ]['tax'] = isset( $value['tax'] ) ? $this->only_integers( $value['tax'] ) : array();
+				}
 			}
 		}
 		return $r;
 	}
 
-	private function setup_active_cache( $args ) {
-		/* the options which the main sql query cares about: */
+	/**
+	 * Converts the values of an array to integers and drops the ones that can't be converted, such as nested arrays.
+	 *
+	 * @param mixed $values Usually an array. Anything else is treated as a one-item array.
+	 *
+	 * @return int[]
+	 */
+	private function only_integers( $values ) {
+		return array_map( 'intval', array_filter( (array) $values, 'is_scalar' ) );
+	}
+
+	/**
+	 * Decides whether this call can use the post's saved list of related posts.
+	 *
+	 * YARPP saves one list per post: the one for the site's automatic display, based on the site's settings. Shortcodes,
+	 * blocks, widgets, the REST API and feeds share it. If this call could find different posts, use YARPP_Cache_Bypass
+	 * instead. It searches the database on every visit and leaves the saved list alone.
+	 *
+	 * For example, [yarpp] and [yarpp template="thumbnails"] use the saved list, but [yarpp threshold="3"] doesn't if the
+	 * site's threshold is 1.
+	 *
+	 * @param array $args         Arguments given to display_related(), get_related() or related_exist().
+	 * @param int   $reference_ID ID of the post to find related posts for.
+	 */
+	private function setup_active_cache( $args, $reference_ID ) {
+		// Options that affect which posts are found. Others, such as "template", only affect how they are shown.
 		$magic_options = array(
 			'limit',
 			'threshold',
@@ -1939,26 +1980,120 @@ class YARPP {
 			'recent',
 		);
 
-		$defaults = $this->get_option();
-		foreach ( $magic_options as $option ) {
-			if ( ! isset( $args[ $option ] ) ) {
-				continue;
-			}
+		// Most calls pass none of these, so only compare the ones that were passed.
+		$passed = array_intersect( $magic_options, array_keys( (array) $args ) );
+		if ( $passed ) {
+			// Compare the values that the query will really use, so that "1" in a shortcode matches a saved 1.
+			$requested = $this->parse_args( $args, $passed );
+			$saved     = $this->parse_args( array(), $passed );
+			// The length of the saved list. See YARPP_Cache::enforce() and YARPP_Cache::sql().
+			$saved['limit'] = max( (int) $this->get_option( 'limit' ), (int) $this->get_option( 'rss_limit' ) );
 
-			/*
-			 * limit is a little different... if it's less than what we cache, let it go.
-			 */
-			if ( $option === 'limit' && $args[ $option ] <= max( $defaults['limit'], $defaults['rss_limit'] ) ) {
-				continue;
-			}
-
-			if ( $args[ $option ] !== $defaults[ $option ] ) {
-				$this->active_cache = $this->cache_bypass;
-				return;
+			foreach ( $passed as $option ) {
+				if ( isset( $args[ $option ] ) && ! $this->is_covered( $option, $requested[ $option ], $saved[ $option ] ) ) {
+					$this->active_cache = $this->cache_bypass;
+					return;
+				}
 			}
 		}
 
+		// These affect it too, but can't be compared with a single setting like the options above.
+		if ( $this->has_different_post_types( $args, $reference_ID ) || $this->has_different_sticky_setting( $args ) ) {
+			$this->active_cache = $this->cache_bypass;
+			return;
+		}
+
 		$this->active_cache = $this->cache;
+	}
+
+	/**
+	 * Checks whether a list saved with one value of an option also has the right posts for another value.
+	 *
+	 * Values are converted in the same way as in YARPP_Cache::sql(). Don't use a loose comparison instead: before PHP 8,
+	 * it treats 0 and "true" as equal.
+	 *
+	 * @param string $option    Name of the option.
+	 * @param mixed  $requested Value for this call, from parse_args().
+	 * @param mixed  $saved     Value the saved list was made with, from parse_args().
+	 *
+	 * @return bool
+	 */
+	private function is_covered( $option, $requested, $saved ) {
+		switch ( $option ) {
+			case 'limit':
+				// A longer list also has the posts for a shorter one.
+				return (int) $requested <= (int) $saved;
+			case 'threshold':
+				return (float) $requested === (float) $saved;
+			case 'show_pass_post':
+			case 'past_only':
+				return (bool) $requested === (bool) $saved;
+			case 'exclude':
+				$requested = wp_parse_id_list( $requested );
+				$saved     = wp_parse_id_list( $saved );
+				return ! array_diff( $requested, $saved ) && ! array_diff( $saved, $requested );
+			case 'weight':
+			case 'require_tax':
+				// parse_args() returns arrays of integers here. Unlike ===, == ignores the order of the keys.
+				return $requested == $saved; // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual
+			default:
+				// "recent", such as "6 month".
+				return is_scalar( $requested ) && (string) $requested === (string) $saved;
+		}
+	}
+
+	/**
+	 * Checks whether a call needs different post types than the post's saved list covers, because of "post_type" or the
+	 * yarpp_map_post_types filter.
+	 *
+	 * The answer depends on the post. With "Limit to same post type" on, the saved list covers posts if it belongs to a
+	 * post, and pages if it belongs to a page.
+	 *
+	 * @param array $args         Arguments given to display_related(), get_related() or related_exist().
+	 * @param int   $reference_ID ID of the post to find related posts for.
+	 *
+	 * @return bool
+	 */
+	private function has_different_post_types( $args, $reference_ID ) {
+		// Without either, every call uses the post types from the settings.
+		if ( ! isset( $args['post_type'] ) && ! has_filter( 'yarpp_map_post_types' ) ) {
+			return false;
+		}
+		$args = (array) $args;
+
+		// What this call needs.
+		$requested = array_unique( (array) $this->get_query_post_types( $reference_ID, $args ) );
+
+		// What the saved list has: the post types for the site's automatic display, whose domain is "website". The filter
+		// receives the domain, so it can return others for feeds ("rss"), shortcodes and so on. $args is a copy, so
+		// changing it only affects this comparison.
+		unset( $args['post_type'] );
+		$args['domain'] = 'website';
+		$default        = array_unique( (array) $this->get_query_post_types( $reference_ID, $args ) );
+
+		// Different if either one has a type that the other lacks. The order doesn't matter.
+		return array_diff( $requested, $default ) || array_diff( $default, $requested );
+	}
+
+	/**
+	 * Checks whether sticky posts are included or left out differently from the site's setting.
+	 *
+	 * "show_sticky_posts" and "include_sticky_posts" are two names for the same option.
+	 *
+	 * @param array $args Arguments given to display_related(), get_related() or related_exist().
+	 *
+	 * @return bool
+	 */
+	private function has_different_sticky_setting( $args ) {
+		$default = (bool) $this->get_option( 'include_sticky_posts' );
+
+		// Check "show_sticky_posts" first, because YARPP_Cache::sql() uses it when both are set.
+		foreach ( array( 'show_sticky_posts', 'include_sticky_posts' ) as $key ) {
+			if ( isset( $args[ $key ] ) ) {
+				return (bool) $args[ $key ] !== $default;
+			}
+		}
+		return false;
 	}
 
 	private function prep_query( $is_feed = false ) {
@@ -2102,7 +2237,7 @@ class YARPP {
 		}
 
 		$version = YARPP_VERSION;
-		$remote  = wp_remote_post( "https://yarpp.org/checkversion.php?format=php&version={$version}", array( 'sslverify' => false ) );
+		$remote  = wp_remote_post( "https://yarpp.org/checkversion.php?format=php&version={$version}" );
 
 		if ( is_wp_error( $remote ) || wp_remote_retrieve_response_code( $remote ) != 200 || ! isset( $remote['body'] ) || ! is_array( $remote['body'] ) ) {
 			$this->set_transient( 'yarpp_version_info', null, 60 * 60 );
@@ -2124,7 +2259,7 @@ class YARPP {
 			return true;
 		}
 
-		$remote = wp_remote_post( 'https://yarpp.org/optin/2/', array( 'body' => $this->optin_data(), 'sslverify' => false ) );
+		$remote = wp_remote_post( 'https://yarpp.org/optin/2/', array( 'body' => $this->optin_data() ) );
 
 		if ( is_wp_error( $remote )
 			|| wp_remote_retrieve_response_code( $remote ) != 200

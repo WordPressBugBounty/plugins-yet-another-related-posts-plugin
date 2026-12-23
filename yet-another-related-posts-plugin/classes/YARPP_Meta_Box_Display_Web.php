@@ -17,7 +17,7 @@ class YARPP_Meta_Box_Display_Web extends YARPP_Meta_Box {
 
 		echo '<div>';
 		echo "<div class='yarpp_form_row yarpp_form_post_types'><div>";
-		echo __( 'Automatically display related content on: ', 'yet-another-related-posts-plugin' );
+		echo esc_html__( 'Automatically display related content on: ', 'yet-another-related-posts-plugin' );
 		echo " <span class='yarpp_help dashicons dashicons-editor-help' data-help='" . esc_attr( __( 'This option automatically displays YARPP right after the content on single entry pages. If this option is off, you will need to manually insert the <code>[yarpp]</code> shortcode, block or  <code>yarpp_related()</code> PHP function into your theme files.', 'yet-another-related-posts-plugin' ) ) . "'>&nbsp;</span>&nbsp;&nbsp;";
 		echo '</div><div>';
 		$post_types        = yarpp_get_option( 'auto_display_post_types' );
@@ -35,6 +35,7 @@ class YARPP_Meta_Box_Display_Web extends YARPP_Meta_Box {
 			// Clarify "topics" are from bbPress plugin
 			if ( $post_type->name == 'topic' && class_exists( 'bbPress' ) ) {
 				$post_type_title = sprintf(
+					/* translators: %s: name of a post type, such as "Topics" */
 					__( 'BuddyPress %s', 'yet-another-related-posts-plugin' ),
 					$post_type_title
 				);
@@ -42,7 +43,7 @@ class YARPP_Meta_Box_Display_Web extends YARPP_Meta_Box {
 			echo "<label for='yarpp_post_type_{$post_type->name}'><input id='yarpp_post_type_{$post_type->name}' name='auto_display_post_types[{$post_type->name}]' type='checkbox' ";
 			checked( in_array( $post_type->name, $post_types ) );
 			echo $disabled_checkbox;
-			echo "/> {$post_type_title}{$help_text}</label> ";
+			echo '/> ' . esc_html( $post_type_title ) . "{$help_text}</label> ";
 		}
 		echo '</div></div>';
 
@@ -80,7 +81,7 @@ class YARPP_Meta_Box_Display_Web extends YARPP_Meta_Box {
 		$this->yarpp_select_option( 'thumbnail_size_display', $get_image_sizes, __( 'Thumbnail Size', 'yet-another-related-posts-plugin' ) );
 		echo '</div>';
 		echo '<div class="generate_missing_thumbnails">';
-		$this->checkbox( 'generate_missing_thumbnails', __( 'Generate missing thumbnail sizes: ', 'yet-another-related-posts-plugin' ) . "<span class='yarpp_help dashicons dashicons-editor-help' data-help='" . '<p>' . esc_attr( __( 'When enabled, missing thumbnail sizes will be  automatically generated on the fly. Doing this type of processing on the fly may not scale well for larger sites.', 'yet-another-related-posts-plugin' ) ) . '</p><p>' . sprintf( __( 'For larger sites, we recommend the %1$s or %2$s to generate missing thumbnail sizes in a batch process.', 'yet-another-related-posts-plugin' ), '<a href="https://wordpress.org/plugins/regenerate-thumbnails/" target="_blank">Regenerate Thumbnails plugin</a>', '<a href="https://developer.wordpress.org/cli/commands/media/regenerate/" target="_blank">WP-CLI</a>' ) . '</p><p>' . esc_attr( __( 'New images should continue to automatically get all active thumbnail sizes generated when they are uploaded.', 'yet-another-related-posts-plugin' ) ) . '</p>' . "'>&nbsp;</span>&nbsp;&nbsp;", 'yarpp', $yarpp_args );
+		$this->checkbox( 'generate_missing_thumbnails', __( 'Generate missing thumbnail sizes: ', 'yet-another-related-posts-plugin' ) . "<span class='yarpp_help dashicons dashicons-editor-help' data-help='" . '<p>' . esc_attr( __( 'When enabled, missing thumbnail sizes will be  automatically generated on the fly. Doing this type of processing on the fly may not scale well for larger sites.', 'yet-another-related-posts-plugin' ) ) . '</p><p>' . sprintf( /* translators: 1: link to the Regenerate Thumbnails plugin, 2: link to WP-CLI */ __( 'For larger sites, we recommend the %1$s or %2$s to generate missing thumbnail sizes in a batch process.', 'yet-another-related-posts-plugin' ), '<a href="https://wordpress.org/plugins/regenerate-thumbnails/" target="_blank">Regenerate Thumbnails plugin</a>', '<a href="https://developer.wordpress.org/cli/commands/media/regenerate/" target="_blank">WP-CLI</a>' ) . '</p><p>' . esc_attr( __( 'New images should continue to automatically get all active thumbnail sizes generated when they are uploaded.', 'yet-another-related-posts-plugin' ) ) . '</p>' . "'>&nbsp;</span>&nbsp;&nbsp;", 'yarpp', $yarpp_args );
 		echo '</div>';
 		echo "<div class='yarpp_subbox template_options_builtin'";
 		if ( $choice != 'builtin' ) {
@@ -104,18 +105,18 @@ class YARPP_Meta_Box_Display_Web extends YARPP_Meta_Box {
 		echo '</div>';
 
 		$this->displayorder( 'order' );
-		$this->checkbox( 'promote_yarpp', __( 'Link to YARPP?', 'yet-another-related-posts-plugin' ) . " <span class='yarpp_help dashicons dashicons-editor-help' data-help='" . esc_attr( sprintf( __( 'This option will add the code %s These links are greatly appreciated and keeps us motivated.', 'yet-another-related-posts-plugin' ), '<code>' . htmlspecialchars( sprintf( __( "Powered by <a href='%s' title='WordPress Related Posts Plugin' target='_blank'>YARPP</a>.", 'yet-another-related-posts-plugin' ), 'https://yarpp.com' ) ) . '</code>' ) ) . "'>&nbsp;</span>", 'yarpp' );
+		$this->checkbox( 'promote_yarpp', __( 'Link to YARPP?', 'yet-another-related-posts-plugin' ) . " <span class='yarpp_help dashicons dashicons-editor-help' data-help='" . esc_attr( sprintf( /* translators: %s: HTML code */ __( 'This option will add the code %s These links are greatly appreciated and keeps us motivated.', 'yet-another-related-posts-plugin' ), '<code>' . htmlspecialchars( sprintf( /* translators: %s: address of the YARPP website */ __( "Powered by <a href='%s' title='WordPress Related Posts Plugin' target='_blank'>YARPP</a>.", 'yet-another-related-posts-plugin' ), 'https://yarpp.com' ) ) . '</code>' ) ) . "'>&nbsp;</span>", 'yarpp' );
 
 		// Theme preview section
 		echo '<div class="yarpp-preview__wrapper">';
 		echo '<div class="yarpp_form_row yarpp-preview__title">';
-		echo '<h1>' . __( 'Preview', 'yet-another-related-posts-plugin' ) . '</h1>';
+		echo '<h1>' . esc_html__( 'Preview', 'yet-another-related-posts-plugin' ) . '</h1>';
 		echo '</div>';
 		echo '<div id="yarpp-display-html-preview">';
 		echo '<div class="yarpp-preview__media__controls">';
-		echo '<button type="button" id="yarpp-preview-mobile" class="button-secondary">' . __( 'Mobile', 'yet-another-related-posts-plugin' ) . ' ' . __( '(320px)', 'yet-another-related-posts-plugin' ) . '</button>';
-		echo '<button type="button" id="yarpp-preview-tablet" class="button-secondary">' . __( 'Tablet', 'yet-another-related-posts-plugin' ) . ' ' . __( '(768px)', 'yet-another-related-posts-plugin' ) . '</button>';
-		echo '<button type="button" id="yarpp-preview-desktop" class="button-secondary">' . __( 'Desktop', 'yet-another-related-posts-plugin' ) . ' ' . __( '(1200px)', 'yet-another-related-posts-plugin' ) . '</button>';
+		echo '<button type="button" id="yarpp-preview-mobile" class="button-secondary">' . esc_html__( 'Mobile', 'yet-another-related-posts-plugin' ) . ' ' . esc_html__( '(320px)', 'yet-another-related-posts-plugin' ) . '</button>';
+		echo '<button type="button" id="yarpp-preview-tablet" class="button-secondary">' . esc_html__( 'Tablet', 'yet-another-related-posts-plugin' ) . ' ' . esc_html__( '(768px)', 'yet-another-related-posts-plugin' ) . '</button>';
+		echo '<button type="button" id="yarpp-preview-desktop" class="button-secondary">' . esc_html__( 'Desktop', 'yet-another-related-posts-plugin' ) . ' ' . esc_html__( '(1200px)', 'yet-another-related-posts-plugin' ) . '</button>';
 		echo '</div>';
 		echo '<div class="yarpp-preview__iframe__container">';
 		echo '<div class="yarpp-preview__iframe__backdrop">';
@@ -123,7 +124,7 @@ class YARPP_Meta_Box_Display_Web extends YARPP_Meta_Box {
 		echo '</div>';
 		echo '<div class="yarpp-preview__show-preview-width"><span id="yarpp-preview__show-preview-width__value"></span></div>';
 		echo '<div class="yarpp-preview__show-code">';
-		echo '<button type="button" id="yarpp-preview-show-code" class="button-secondary">' . __( 'Show Code', 'yet-another-related-posts-plugin' ) . '</button>';
+		echo '<button type="button" id="yarpp-preview-show-code" class="button-secondary">' . esc_html__( 'Show Code', 'yet-another-related-posts-plugin' ) . '</button>';
 		echo '</div>';
 		echo '</div>';
 		echo '<div id="yarpp-display-code-preview" style="display:none;">';

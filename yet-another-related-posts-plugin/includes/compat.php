@@ -7,6 +7,10 @@
  * @since 5.19
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( ! function_exists( 'wp_get_additional_image_sizes' ) ) {
 	/**
 	 * Fetch additional image sizes.
@@ -40,5 +44,20 @@ if ( ! function_exists( 'wp_parse_list' ) ) {
 			return preg_split( '/[\s,]+/', $list, -1, PREG_SPLIT_NO_EMPTY );
 		}
 		return $list;
+	}
+}
+
+if ( ! function_exists( 'wp_json_encode' ) ) {
+	/**
+	 * Encodes a value as JSON. WordPress 4.1 and later have their own version.
+	 *
+	 * @since 5.30.12
+	 *
+	 * @param mixed $data    Value to encode.
+	 * @param int   $options Optional. Options for json_encode().
+	 * @return string|false JSON, or false if the value can't be encoded.
+	 */
+	function wp_json_encode( $data, $options = 0 ) {
+		return json_encode( $data, $options ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode
 	}
 }

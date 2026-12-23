@@ -14,11 +14,16 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 global $wpdb;
 
-/* Yarpp option names */
-$optNames = array(
+/*
+ * WordPress loads this file together with every active plugin, so don't declare functions here.
+ * One with the same name as another plugin's would stop YARPP from being deleted.
+ */
+$yarpp_options = array(
 	'yarpp',
 	'yarpp_pro',
 	'yarpp_fulltext_disabled',
+	'yarpp_fulltext_db_error',
+	'yarpp_optin',
 	'yarpp_optin_timeout',
 	'yarpp_version',
 	'yarpp_version_info',
@@ -26,51 +31,30 @@ $optNames = array(
 	'yarpp_activated',
 	'widget_yarpp_widget',
 	'yarpp_upgraded',
-	'yarpp_activate_timestamp',
 );
 
-/* Select right procedure for single or multi site */
-if ( is_multisite() ) {
+$yarpp_site_ids = is_multisite() ? $wpdb->get_col( "SELECT blog_id FROM $wpdb->blogs" ) : array( get_current_blog_id() );
 
-	/* Get sites ids */
-	$blog_ids = $wpdb->get_col( "SELECT blog_id FROM $wpdb->blogs" );
-
-	/* Get main site id */
-	$original_blog_id = get_current_blog_id();
-
-	/* loop through all sites */
-	foreach ( $blog_ids as $blog_id ) {
-		switch_to_blog( $blog_id );
-		clean( $optNames, $wpdb );
-	}/*end foreach*/
-
-	switch_to_blog( $original_blog_id );
-
-} else {
-
-	clean( $optNames, $wpdb );
-
-}/*end if*/
-
-
-/**
- * Loop through option array and delete the option and clear and drop cache tables.
- *
- * @param array  $opts Array of yarpp's options
- * @param object $wpdb WordPress db global
- */
-function clean( array $opts, $wpdb ) {
-
-	foreach ( $opts as $opt ) {
-		delete_option( $opt );
+foreach ( $yarpp_site_ids as $yarpp_site_id ) {
+	if ( is_multisite() ) {
+		switch_to_blog( $yarpp_site_id );
 	}
 
-	/* Truncate, clear and drop yarpp cache */
-	$wpdb->query( 'DELETE FROM `' . $wpdb->prefix . 'postmeta` WHERE meta_key LIKE "%yarpp%"' );
-	$wpdb->query( 'TRUNCATE TABLE `' . $wpdb->prefix . 'yarpp_related_cache`' );
-	wp_cache_flush();
-	$wpdb->query( 'DROP TABLE `' . $wpdb->prefix . 'yarpp_related_cache`' );
+	foreach ( $yarpp_options as $yarpp_option ) {
+		delete_option( $yarpp_option );
+	}
+	// Name the keys, because other plugins and themes may have their own that contain "yarpp". Add new keys here.
+	$wpdb->query( "DELETE FROM `{$wpdb->postmeta}` WHERE meta_key IN ( 'yarpp_meta', '_yarpp_related', '_yarpp_keywords', '_yarpp_title_keywords', '_yarpp_body_keywords' )" );
+	$wpdb->delete( $wpdb->usermeta, array( 'meta_key' => $wpdb->get_blog_prefix() . 'yarpp_saw_optin' ) );
+	$wpdb->query( "DROP TABLE IF EXISTS `{$wpdb->prefix}yarpp_related_cache`" );
 
-	/* Delete users yarpp related data */
-	$wpdb->query( 'DELETE FROM `' . $wpdb->prefix . 'usermeta` WHERE meta_key LIKE "%yarpp%"' );
-}//end clean()
+	if ( is_multisite() ) {
+		restore_current_blog();
+	}
+}
+
+/* These are shared by all sites of a network. */
+delete_site_option( 'yarpp_activate_timestamp' );
+$wpdb->query( "DELETE FROM `{$wpdb->usermeta}` WHERE meta_key IN ( 'yarpp_review_notice', 'closedpostboxes_settings_page_yarpp', 'metaboxhidden_settings_page_yarpp', 'meta-box-order_settings_page_yarpp', 'screen_layout_settings_page_yarpp' )" );
+
+wp_cache_flush();

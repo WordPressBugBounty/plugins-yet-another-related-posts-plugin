@@ -5,6 +5,10 @@ Here are the related_WHATEVER functions, as introduced in 1.1.
 Since YARPP 2.1, these functions receive (optionally) one array argument.
 ----------------------------------------------------------------------------------------------------------------------*/
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Gets the HTML for displaying related posts.
  *

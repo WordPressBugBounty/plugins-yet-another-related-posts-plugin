@@ -1,5 +1,9 @@
+<?php
+// JSON encoding gives safe JavaScript strings. The flags also stop a value from closing the <script> tag.
+$json_flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+?>
 <script>
-	var aid = '<?php echo $this->yarppPro['aid']; ?>',
-		v = '<?php echo $this->yarppPro['v']; ?>',
-		ru = '<?php echo $ru; ?>';
+	var aid = <?php echo wp_json_encode( (string) $aid, $json_flags ); ?>,
+		v = <?php echo wp_json_encode( (string) $v, $json_flags ); ?>,
+		ru = <?php echo wp_json_encode( (string) $ru, $json_flags ); ?>;
 </script>

@@ -4,7 +4,7 @@ class YARPP_Meta_Box_Relatedness extends YARPP_Meta_Box {
 	public function display() {
 		global $yarpp;
 		?>
-		<p><?php _e( 'YARPP limits the related posts list by (1) a maximum number and (2) a <em>match threshold</em>.', 'yet-another-related-posts-plugin' ); ?> <span class='yarpp_help dashicons dashicons-editor-help' data-help="<?php echo esc_attr( __( 'The higher the match threshold, the more restrictive, and you get less related posts overall. The default match threshold is 5. If you want to find an appropriate match threshold, take a look at some post\'s related posts display and their scores. You can see what kinds of related posts are being picked up and with what kind of match scores, and determine an appropriate threshold for your site.', 'yet-another-related-posts-plugin' ) ); ?>">&nbsp;</span></p>
+		<p><?php echo wp_kses( __( 'YARPP limits the related posts list by (1) a maximum number and (2) a <em>match threshold</em>.', 'yet-another-related-posts-plugin' ), array( 'em' => array() ) ); ?> <span class='yarpp_help dashicons dashicons-editor-help' data-help="<?php echo esc_attr( __( 'The higher the match threshold, the more restrictive, and you get less related posts overall. The default match threshold is 5. If you want to find an appropriate match threshold, take a look at some post\'s related posts display and their scores. You can see what kinds of related posts are being picked up and with what kind of match scores, and determine an appropriate threshold for your site.', 'yet-another-related-posts-plugin' ) ); ?>">&nbsp;</span></p>
 
 		<?php
 		$this->textbox( 'threshold', __( 'Match threshold:', 'yet-another-related-posts-plugin' ) );
@@ -35,7 +35,7 @@ class YARPP_Meta_Box_Relatedness extends YARPP_Meta_Box {
 					<?php
 						printf(
 						// translators: icon to expand
-							__( 'Show Details %s', 'yet-another-related-posts-plugin' ),
+							esc_html__( 'Show Details %s', 'yet-another-related-posts-plugin' ),
 							'[+]'
 						);
 					?>
@@ -45,6 +45,7 @@ class YARPP_Meta_Box_Relatedness extends YARPP_Meta_Box {
 					<p>
 					<?php
 						printf(
+							/* translators: %1$s: name of a database table engine, such as "InnoDB" */
 							esc_html__( 'Because full-text indexing is not supported by your current table engine, "%1$s", YARPP cannot compare posts based on their Titles or Bodies.', 'yet-another-related-posts-plugin' ),
 							'InnoDB',
 							'5.6.4',
@@ -56,6 +57,7 @@ class YARPP_Meta_Box_Relatedness extends YARPP_Meta_Box {
 					<p>
 					<?php
 						printf(
+							/* translators: %1$s: a MySQL version number */
 							esc_html__( 'Please contact your host about updating MySQL to at latest version %1$s, or run the following SQL code on your MySQL client (eg PHPMyAdmin) or terminal:', 'yet-another-related-posts-plugin' ),
 							'5.6.4'
 						);
@@ -75,6 +77,7 @@ class YARPP_Meta_Box_Relatedness extends YARPP_Meta_Box {
 					<p>
 						<?php
 						printf(
+							/* translators: 1: opening link tag, 2: closing link tag */
 							esc_html__( 'See MySQL %1$sstorage engines%2$s documentation for details on MySQL engines.', 'yet-another-related-posts-plugin' ),
 							'<a href="https://dev.mysql.com/doc/refman/8.0/en/storage-engines.html" target="_blank">',
 							'</a>'
@@ -93,7 +96,7 @@ class YARPP_Meta_Box_Relatedness extends YARPP_Meta_Box {
 				<?php
 					printf(
 					// translators: icon to expand
-						__( 'Show Details %s', 'yet-another-related-posts-plugin' ),
+						esc_html__( 'Show Details %s', 'yet-another-related-posts-plugin' ),
 						'[+]'
 					);
 				?>

@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 require_once YARPP_DIR . '/classes/YARPP_Meta_Box.php';
 require_once YARPP_DIR . '/classes/YARPP_Meta_Box_Contact.php';
 require_once YARPP_DIR . '/classes/YARPP_Meta_Box_Display_Feed.php';

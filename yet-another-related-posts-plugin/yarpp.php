@@ -2,17 +2,18 @@
 /*
 Plugin Name: Yet Another Related Posts Plugin (YARPP)
 Description: Adds related posts to your site and in RSS feeds, based on a powerful, customizable algorithm.
-Version: 5.30.11
+Version: 5.30.12
 Author: YARPP
 Author URI: https://yarpp.com/
 Plugin URI: https://yarpp.com/
 Text Domain: yet-another-related-posts-plugin
+License: GPLv2 or later
 */
 
 /**
  * Make sure we don't expose any info if called directly
  */
-if ( ! function_exists( 'add_action' ) ) {
+if ( ! defined( 'ABSPATH' ) ) {
 	echo 'Hi there!  I\'m just a plugin, not much I can do when called directly.';
 	exit;
 }
@@ -25,7 +26,7 @@ if ( ! defined( 'WP_CONTENT_DIR' ) ) {
 	define( 'WP_CONTENT_DIR', substr( $tr, 0, strrpos( $tr, '/' ) ) );
 }
 
-define( 'YARPP_VERSION', '5.30.11' );
+define( 'YARPP_VERSION', '5.30.12' );
 
 define( 'YARPP_DIR', __DIR__ );
 /**

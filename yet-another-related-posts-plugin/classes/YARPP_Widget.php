@@ -1,4 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class YARPP_Widget extends WP_Widget {
 
@@ -29,7 +32,8 @@ class YARPP_Widget extends WP_Widget {
 			$instance['template'] = false;
 		}
 
-		$instance['heading'] = $this->get_heading($instance);
+		// The heading is saved as typed, and the thumbnails template doesn't escape it. So filter it here.
+		$instance['heading'] = wp_kses_post( $this->get_heading($instance) );
 		$heading             = apply_filters( 'widget_title', $instance['heading'] );
 		$output              = $before_widget;
 		if ( ! $instance['template'] ) {

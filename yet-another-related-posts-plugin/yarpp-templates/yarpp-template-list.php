@@ -4,6 +4,10 @@ YARPP Template: List
 Description: This template returns posts as a comma-separated list.
 Author: YARPP Team
 */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 
 <?php

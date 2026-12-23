@@ -6,6 +6,10 @@
  * @since   5.19.0
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( ! class_exists( 'YARPP_Block', false ) && function_exists( 'register_block_type' ) ) {
 	/**
 	 * YARPP_Block Class.
@@ -26,17 +30,32 @@ if ( ! class_exists( 'YARPP_Block', false ) && function_exists( 'register_block_
 			} else {
 				add_filter( 'block_categories', array( $this, 'yarpp_block_categories' ), 10, 2 );
 			}
+			// Only styles from "enqueue_block_assets" reach the iframe that editors show the content in. The Customizer's
+			// widget editor only fires "enqueue_block_editor_assets".
+			add_action( 'enqueue_block_assets', array( $this, 'yarpp_enqueue_block_editor_assets' ) );
 			add_action( 'enqueue_block_editor_assets', array( $this, 'yarpp_enqueue_block_editor_assets' ) );
 		}
 
 		/**
-		 * YARPP enqueue thumbnail stylesheet.
+		 * Loads the front-end styles in block editors, so that the block's preview looks like the published block.
 		 */
 		public function yarpp_enqueue_block_editor_assets() {
 			global $yarpp;
-			$dimension = $yarpp->thumbnail_dimensions();
-			$yarpp->enqueue_thumbnails_stylesheet( $dimension );
+			// "enqueue_block_assets" also fires on the front end, where these styles are only loaded when they are needed.
+			if ( ! is_admin() ) {
+				return;
+			}
+			$yarpp->enqueue_related_stylesheet();
+
+			// This can run more than once per page, and WordPress reuses registered styles for the iframe. If the inline CSS
+			// was already added, don't add it again.
+			if ( wp_styles()->get_data( 'yarpp-thumbnails', 'after' ) ) {
+				wp_enqueue_style( 'yarpp-thumbnails' );
+				return;
+			}
+			$yarpp->enqueue_thumbnails_stylesheet( $yarpp->thumbnail_dimensions() );
 		}
+
 		/**
 		 * YARPP yarpp_block_render_callback.
 		 *

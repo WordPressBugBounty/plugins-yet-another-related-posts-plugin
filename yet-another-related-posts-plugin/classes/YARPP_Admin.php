@@ -200,8 +200,16 @@ class YARPP_Admin {
 			)
 		);
 
+		// These contain the address of the current page, so a crafted link can put anything in them. wp_nonce_url() makes
+		// them safe for HTML. Inside a script, they also need esc_js().
 		$dismiss_forever_url  = wp_nonce_url( $dismiss_forever, 'review-nonce' );
 		$dismiss_forlater_url = wp_nonce_url( $dismiss_forlater, 'review-nonce' );
+
+		// Authors see this notice too, but can't open the settings page.
+		$yarpp_name = 'YARPP - Related Posts';
+		if ( current_user_can( 'manage_options' ) ) {
+			$yarpp_name = '<a href="' . esc_url( admin_url( 'options-general.php?page=yarpp' ) ) . '">' . $yarpp_name . '</a>';
+		}
 
 		echo '
       <style>
@@ -235,13 +243,13 @@ class YARPP_Admin {
       </script>	
       
     <div class="notice notice-info is-dismissible yarpp-review-notice">
-      <p class="yarpp-review-notice-text">' . __( 'Hey there! We noticed that you have had success using ', 'yet-another-related-posts-plugin' ) . '<a href="' . admin_url( 'options-general.php?page=yarpp' ) . '">YARPP - Related Posts</a>! ' . __( 'Could you please do us a BIG favor and give us a quick 5-star rating on WordPress? It will boost our motivation and spread the word. We would really appreciate it 🤗 — Team YARPP', 'yet-another-related-posts-plugin' ) . '
+      <p class="yarpp-review-notice-text">' . esc_html__( 'Hey there! We noticed that you have had success using ', 'yet-another-related-posts-plugin' ) . $yarpp_name . '! ' . esc_html__( 'Could you please do us a BIG favor and give us a quick 5-star rating on WordPress? It will boost our motivation and spread the word. We would really appreciate it 🤗 — Team YARPP', 'yet-another-related-posts-plugin' ) . '
         <br />
         <br />
-        <a onClick="' . "yarpp_openWindowReload('https://wordpress.org/support/plugin/yet-another-related-posts-plugin/reviews/?rate=5#new-post', '$dismiss_forever_url')" . '" class="button button-primary">' . __( 'Ok, you deserve it', 'yet-another-related-posts-plugin' ) . '</a> &nbsp;
-        <a href="' . $dismiss_forlater_url . '">' . __( 'No, not good enough', 'yet-another-related-posts-plugin' ) . '</a> &nbsp;
-        <a href="' . $dismiss_forever_url . '">' . __( 'I already did', 'yet-another-related-posts-plugin' ) . '</a>  &nbsp;
-        <a href="' . $dismiss_forever_url . '">' . __( 'Dismiss', 'yet-another-related-posts-plugin' ) . '</a>
+        <a href="#" onClick="' . "yarpp_openWindowReload('https://wordpress.org/support/plugin/yet-another-related-posts-plugin/reviews/?rate=5#new-post', '" . esc_js( $dismiss_forever_url ) . "'); return false;" . '" class="button button-primary">' . esc_html__( 'Ok, you deserve it', 'yet-another-related-posts-plugin' ) . '</a> &nbsp;
+        <a href="' . $dismiss_forlater_url . '">' . esc_html__( 'No, not good enough', 'yet-another-related-posts-plugin' ) . '</a> &nbsp;
+        <a href="' . $dismiss_forever_url . '">' . esc_html__( 'I already did', 'yet-another-related-posts-plugin' ) . '</a>  &nbsp;
+        <a href="' . $dismiss_forever_url . '">' . esc_html__( 'Dismiss', 'yet-another-related-posts-plugin' ) . '</a>
       </p>
     </div>';
 	}
@@ -249,7 +257,8 @@ class YARPP_Admin {
 	function ui_register() {
 		global $wp_version;
 
-		if ( $this->core->db_options->after_activation() ) {
+		// The welcome notice is shown once, so keep it for someone who is allowed to use its buttons.
+		if ( $this->core->db_options->after_activation() && current_user_can( 'manage_options' ) ) {
 
 			$this->core->db_options->delete_activation_flag();
 			$this->core->db_options->delete_upgrade_flag();
@@ -354,7 +363,7 @@ class YARPP_Admin {
 		} else {
 			echo(
 			'<a href="https://wordpress.org/plugins/yet-another-related-posts-plugin/#faq">' .
-				__( 'Frequently Asked Questions', 'yet-another-related-posts-plugin' ) .
+				esc_html__( 'Frequently Asked Questions', 'yet-another-related-posts-plugin' ) .
 			'</a>'
 			);
 		}
@@ -370,48 +379,39 @@ class YARPP_Admin {
 		} else {
 			echo(
 			'<a href="https://wordpress.org/plugins/yet-another-related-posts-plugin/#installation" target="_blank">' .
-				__( 'Developing with YARPP', 'yet-another-related-posts-plugin' ) .
+				esc_html__( 'Developing with YARPP', 'yet-another-related-posts-plugin' ) .
 			'</a>'
 			);
 		}
 	}
 
 	public function help_optin() {
-		echo(
-			'<p>' .
-				__(
-					"With your permission, YARPP will send information about YARPP's settings, usage, and environment
-                    back to a central server at ",
-					'yet-another-related-posts-plugin'
-				) . '<code>yarpp.org</code>' . '.&nbsp;' .
-			'</p>' .
-			'<p>' .
-				'We would really appreciate your input to help us continue to improve the product. We are primarily looking ' .
-				'for country, domain, and date installed information.' .
-			'</p>' .
-			'<p>' .
-				__(
-				'This information will be used to improve YARPP in the future and help decide future development
-                decisions for YARPP.',
-				'yet-another-related-posts-plugin'
-			) . ' ' .
-			'</p>' .
-			'<p>' .
-			'<strong>' .
-				__(
-					'Contributing this data will help make YARPP better for you and for other YARPP users.',
-					'yet-another-related-posts-plugin'
-				) . '</strong>' .
-			'</p>'
-		);
+		$optional = '';
+
+		// YARPP Pro keeps its own copy of this choice, so only ask while Pro is off.
+		if ( ! $this->core->yarppPro['active'] ) {
+			$optional = esc_html__( 'This is optional, and you can change your mind here at any time.', 'yet-another-related-posts-plugin' ) . ' ';
+
+			// WordPress puts the Help panel outside the settings form, so options_basic.js saves the checkbox when it changes.
+			echo '<p><strong>' . esc_html__( 'Would you help us improve YARPP?', 'yet-another-related-posts-plugin' ) . '</strong></p>' .
+				'<p>' . esc_html__( "We only learn how YARPP is used when sites choose to tell us. Usage data shows us which settings people rely on, and which versions of WordPress and PHP we need to support. That helps us decide what to fix and build next, for you and for everyone else who uses YARPP. We'd really appreciate it.", 'yet-another-related-posts-plugin' ) . '</p>' .
+				'<p>' .
+				'<input type="checkbox" id="yarpp-optin" autocomplete="off"' .
+				' data-enable-nonce="' . esc_attr( wp_create_nonce( 'yarpp_optin_enable' ) ) . '"' .
+				' data-disable-nonce="' . esc_attr( wp_create_nonce( 'yarpp_optin_disable' ) ) . '" ' .
+				checked( (bool) $this->core->get_option( 'optin' ), true, false ) . ' /> ' .
+				'<label for="yarpp-optin">' . esc_html__( 'Yes, send usage data to yarpp.org', 'yet-another-related-posts-plugin' ) . '</label> ' .
+				'<span id="yarpp-optin-status" role="status" aria-live="polite"></span>' .
+				'</p>';
+		}
 
 		echo(
 			'<p>' .
-				__( 'The following information is sent back to YARPP:', 'yet-another-related-posts-plugin' ) .
+				$optional . esc_html__( 'The following information is sent back to YARPP:', 'yet-another-related-posts-plugin' ) .
 			'</p>' .
 		'<div id="optin_data_frame"></div>' .
 			'<p>' .
-				__( 'In addition, YARPP also loads an invisible pixel image with your YARPP results to know how often YARPP is being used.', 'yet-another-related-posts-plugin' ) .
+				esc_html__( 'In addition, YARPP also loads an invisible pixel image with your YARPP results to know how often YARPP is being used.', 'yet-another-related-posts-plugin' ) .
 			'</p>'
 		);
 	}
@@ -494,7 +494,7 @@ class YARPP_Admin {
 		$out = '<div class="updated fade"><p>';
 
 		if ( $type === 'upgrade' ) {
-			$out .= '<strong>' . sprintf( __( '%1$s updated successfully.', 'yet-another-related-posts-plugin' ), 'Yet Another Related Posts Plugin' ) . '</strong>';
+			$out .= '<strong>' . sprintf( /* translators: %1$s: name of this plugin */ __( '%1$s updated successfully.', 'yet-another-related-posts-plugin' ), 'Yet Another Related Posts Plugin' ) . '</strong>';
 		}
 
 		if ( $type === 'install' ) {
@@ -526,8 +526,37 @@ class YARPP_Admin {
 		echo $out . '</div>';
 	}
 
-	// faux-markdown, required for the help text rendering
+	/**
+	 * Converts the subset of Markdown used in readme.txt to HTML, for the help tabs.
+	 *
+	 * @param string $text
+	 *
+	 * @return string
+	 */
 	protected function markdown( $text ) {
+		$code = array();
+		$text = str_replace( array( "\r\n", "\r" ), "\n", $text );
+
+		// Set code aside first, so that the rules below don't change it. Blocks use <code> on its own line.
+		$text = preg_replace_callback(
+			'!^<code>[ \t]*\n(.*?)\n</code>[ \t]*$!ms',
+			function ( $matches ) use ( &$code ) {
+				$key          = '<yarpp-code-' . count( $code ) . '>';
+				$code[ $key ] = '<pre><code>' . esc_html( $matches[1] ) . '</code></pre>';
+				return $key;
+			},
+			$text
+		);
+		$text = preg_replace_callback(
+			'!`([^`\n]+)`!',
+			function ( $matches ) use ( &$code ) {
+				$key          = '{yarpp-code-' . count( $code ) . '}';
+				$code[ $key ] = '<code>' . esc_html( $matches[1] ) . '</code>';
+				return $key;
+			},
+			$text
+		);
+
 		$replacements = array(
 			// strip each line
 			'!\s*[\r\n] *!'                    => "\n",
@@ -538,20 +567,17 @@ class YARPP_Admin {
 			'!^\* (.*?)$!m'                    => '<li>\1</li>',
 			'!^(\d+\. .*([\r\n]\d+\. .*)*)$!m' => "<ol>\n\\1\n</ol>",
 			'!^\d+\. (.*?)$!m'                 => '<li>\1</li>',
-			// code block
-			'!^(\t.*([\r\n]\t.*)*)$!m'         => "<pre>\n\\1\n</pre>",
 			// wrap p
 			'!^([^<\t].*[^>])$!m'              => '<p>\1</p>',
 			// bold
+			'!\*\*([^*]+)\*\*!'                 => '<strong>\1</strong>',
 			'!\*([^*]*?)\*!'                   => '<strong>\1</strong>',
-			// code
-			'!`([^`]*?)`!'                     => '<code>\1</code>',
 			// links
 			'!\[([^]]+)\]\(([^)]+)\)!'         => '<a href="\2" target="_new">\1</a>',
 		);
 		$text         = preg_replace( array_keys( $replacements ), array_values( $replacements ), $text );
 
-		return $text;
+		return strtr( $text, $code );
 	}
 
 	/**
@@ -592,6 +618,9 @@ class YARPP_Admin {
 				'error'         => __( 'There is some error. Please refresh the page and try again!', 'yet-another-related-posts-plugin' ),
 				'show_code'     => __( 'Show Code', 'yet-another-related-posts-plugin' ),
 				'hide_code'     => __( 'Hide Code', 'yet-another-related-posts-plugin' ),
+				'optin_saving'  => __( 'Saving...', 'yet-another-related-posts-plugin' ),
+				'optin_on'      => __( 'Saved. Thank you for helping to improve YARPP!', 'yet-another-related-posts-plugin' ),
+				'optin_off'     => __( 'Saved. Usage data will not be sent.', 'yet-another-related-posts-plugin' ),
 			);
 			wp_localize_script( 'yarpp_options', 'yarpp_messages', $translation_strings );
 
@@ -660,6 +689,9 @@ class YARPP_Admin {
 		.yarpp-metabox-options {
 		margin: 10px 0;
 		}
+		.yarpp-match-details summary {
+		cursor: pointer;
+		}
 		#yarpp-related-posts .spinner {
 		float: none; visibility: hidden; opacity: 1; margin: 5px 7px 0 7px;
 		}
@@ -674,7 +706,7 @@ class YARPP_Admin {
 	<?php } ?>
 		<?php
 		if ( ! get_the_ID() ) {
-			echo '<div><p>' . __( 'Related posts will be displayed once you save this post', 'yet-another-related-posts-plugin' ) . '.</p></div>';
+			echo '<div><p>' . esc_html__( 'Related posts will be displayed once you save this post', 'yet-another-related-posts-plugin' ) . '.</p></div>';
 		} else {
 			echo '<div id="yarpp-related-posts"><img height="20px" width="20px" src="' . esc_url( admin_url( 'images/spinner-2x.gif' ) ) . '" alt="loading..." /></div>';
 		}
@@ -723,15 +755,24 @@ class YARPP_Admin {
 
 	public function ajax_display_exclude_terms() {
 		check_ajax_referer( 'yarpp_display_exclude_terms' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			status_header( 403 );
+			die( 'forbidden' );
+		}
 
-		if ( ! isset( $_REQUEST['taxonomy'] ) ) {
+		if ( ! isset( $_REQUEST['taxonomy'] ) || ! is_string( $_REQUEST['taxonomy'] ) ) {
 			return;
 		}
 
-		$taxonomy = (string) $_REQUEST['taxonomy'];
+		$taxonomy = wp_unslash( $_REQUEST['taxonomy'] );
 
 		header( 'HTTP/1.1 200' );
 		header( 'Content-Type: text/html; charset=UTF-8' );
+
+		if ( ! taxonomy_exists( $taxonomy ) ) {
+			echo ':('; // options_basic.js reads this as the end of the list.
+			exit;
+		}
 
 		$exclude_tt_ids   = wp_parse_id_list( $this->core->get_option( 'exclude' ) );
 		$exclude_term_ids = $this->get_term_ids_from_tt_ids( $taxonomy, $exclude_tt_ids );
@@ -744,7 +785,7 @@ class YARPP_Admin {
 				'hide_empty'   => false,
 				'hierarchical' => false,
 				'number'       => 100,
-				'offset'       => $_REQUEST['offset'],
+				'offset'       => isset( $_REQUEST['offset'] ) ? absint( $_REQUEST['offset'] ) : 0,
 			)
 		);
 
@@ -765,7 +806,12 @@ class YARPP_Admin {
 		if ( empty( $tt_ids ) ) {
 			return array();
 		}
-		return $wpdb->get_col( "select term_id from $wpdb->term_taxonomy where taxonomy = '{$taxonomy}' and term_taxonomy_id in (" . join( ',', $tt_ids ) . ')' );
+		return $wpdb->get_col(
+			$wpdb->prepare(
+				"select term_id from $wpdb->term_taxonomy where taxonomy = %s and term_taxonomy_id in (" . join( ',', $tt_ids ) . ')',
+				$taxonomy
+			)
+		);
 	}
 
 	/**
@@ -906,6 +952,10 @@ class YARPP_Admin {
 	 */
 	public function ajax_optin_data() {
 		check_ajax_referer( 'yarpp_optin_data' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			status_header( 403 );
+			die( 'forbidden' );
+		}
 
 		header( 'HTTP/1.1 200' );
 		header( 'Content-Type: text/html; charset=UTF-8' );
@@ -915,10 +965,30 @@ class YARPP_Admin {
 		die();
 	}
 
+	/**
+	 * Saves whether to send usage data.
+	 *
+	 * @param bool $enable
+	 *
+	 * @return bool Whether it was really saved. Check this before telling people that it was, or sending anything.
+	 */
+	private function save_optin( $enable ) {
+		$this->core->set_option( 'optin', $enable );
+
+		return (bool) $this->core->get_option( 'optin' ) === $enable;
+	}
+
 	public function ajax_optin_disable() {
 		check_ajax_referer( 'yarpp_optin_disable' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			status_header( 403 );
+			die( 'forbidden' );
+		}
 
-		$this->core->set_option( 'optin', false );
+		if ( ! $this->save_optin( false ) ) {
+			status_header( 500 );
+			die( 'error' );
+		}
 
 		header( 'HTTP/1.1 200' );
 		header( 'Content-Type: text; charset=UTF-8' );
@@ -929,8 +999,15 @@ class YARPP_Admin {
 
 	public function ajax_optin_enable() {
 		check_ajax_referer( 'yarpp_optin_enable' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			status_header( 403 );
+			die( 'forbidden' );
+		}
 
-		$this->core->set_option( 'optin', true );
+		if ( ! $this->save_optin( true ) ) {
+			status_header( 500 );
+			die( 'error' );
+		}
 		$this->core->optin_ping();
 
 		header( 'HTTP/1.1 200' );
@@ -1070,6 +1147,7 @@ class YARPP_Admin {
 				'please_wait'           => esc_html__( 'Please wait...', 'yet-another-related-posts-plugin' ),
 				'thank_you'             => esc_html__( 'Thank you!', 'yet-another-related-posts-plugin' ),
 				'ask_for_support'       => sprintf(
+					/* translators: 1: opening tag of the support forum link, 2: closing link tag, 3: opening tag of the FAQ link */
 					esc_html__(
 						'Have you visited %1$sthe support forum%2$s and %3$sread the FAQs%2$s for help?',
 						'yet-another-related-posts-plugin'

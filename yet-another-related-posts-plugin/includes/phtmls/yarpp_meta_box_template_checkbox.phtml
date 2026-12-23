@@ -10,11 +10,11 @@ if ( $this->offer_copy_templates() ) {
 }
 ?>
 
-<div class="yarpp_form_row <?php echo $class; ?>"><?php _e( 'Theme:', 'yet-another-related-posts-plugin' ); ?></div>
+<div class="yarpp_form_row <?php echo $class; ?>"><?php esc_html_e( 'Theme:', 'yet-another-related-posts-plugin' ); ?></div>
 <div class="yarpp_form_row yarpp_form_template_buttons <?php echo $class; ?>">
 	<div data-value="builtin" class="yarpp_template_button <?php echo $builtIn; ?>">
 		<div class="image"></div>
-		<div class="label"><?php _e( 'List', 'yet-another-related-posts-plugin' ); ?></div>
+		<div class="label"><?php esc_html_e( 'List', 'yet-another-related-posts-plugin' ); ?></div>
 	</div>
 
 	<div
@@ -25,7 +25,7 @@ if ( $this->offer_copy_templates() ) {
 		<?php endif ?>
 	>
 		<div class="image"></div>
-		<div class="label"><?php _e( 'Thumbnails', 'yet-another-related-posts-plugin' ); ?></div>
+		<div class="label"><?php esc_html_e( 'Thumbnails', 'yet-another-related-posts-plugin' ); ?></div>
 	</div>
 
 	<div
@@ -36,7 +36,7 @@ if ( $this->offer_copy_templates() ) {
 		<?php endif ?>
 	>
 		<div class="image"></div>
-		<div class="label"><?php _e( 'Custom', 'yet-another-related-posts-plugin' ); ?></div>
+		<div class="label"><?php esc_html_e( 'Custom', 'yet-another-related-posts-plugin' ); ?></div>
 	</div>
 
 	<input

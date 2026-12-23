@@ -1,12 +1,12 @@
 === YARPP - Yet Another Related Posts Plugin ===
 Contributors: jeffparker, shareaholic
-Tags: related posts, contextual related posts, similar posts, posts, seo, thumbnails, feeds, multisite, multilingual
+Tags: related posts, similar posts, contextual related posts, thumbnails, seo
 Donate link: https://yarpp.com
 Requires at least: 3.7
 Requires PHP: 5.3
 License: GPLv2 or later
-Tested up to: 6.7
-Stable tag: 5.30.11
+Tested up to: 7.2
+Stable tag: 5.30.12
 
 The best WordPress plugin for displaying related posts. Simple and flexible, with a powerful proven algorithm and inbuilt caching.
 
@@ -132,7 +132,7 @@ If you know the reference Post ID that you want to show content related to, use:
 
 To specify which YARPP template to use, use the "template" attribute like so:
 
-`[yarpp template="yarpp-template-photoblog"]` - where `yarpp-template-photoblog.php` is the file name of the custom template
+`[yarpp template="yarpp-template-example"]` - where `yarpp-template-example.php` is the file name of the custom template
 `[yarpp template="list"]` - built-in "List" template
 `[yarpp template="thumbnails"]` - built-in "Thumbnails" template
 
@@ -161,7 +161,7 @@ To adjust the weights and taxonomy requirements, provide the value as JSON (usin
 `
 [yarpp weight='{"body":1}'] - only consider body content
 [yarpp weight='{"body":2,"title":2,"tax":{"category":0, "post_tag":0}}'] - give extra weight to bodies and titles, but none to categories
-[yarpp require_tax='{"category": 2, "post_tag": 0}'] - require at least one category in common
+[yarpp require_tax='{"category": 1}'] - require at least one category in common
 `
 
 To order results:
@@ -599,6 +599,21 @@ Beginning with version 4.0.7, YARPP includes clean uninstall functionality. If y
 
 
 == Changelog ==
+
+= 5.30.12 (23-December-2026) =
+* Security: Fixes a stored Cross-Site Scripting issue reported to us (CVE-2026-116553)
+* Security: Fixes five more security issues found in our own review
+* Security: Debug mode no longer shows words from posts the visitor isn't allowed to read
+* Bugfix: Saving settings on WordPress 7.2 no longer damages custom HTML. If you saved YARPP's settings on WordPress 7.2, please check your custom HTML and re-enter any that looks wrong
+* Bugfix: Fixes wrong, missing or too few related posts when a shortcode, block or feed uses different options from your settings. If a list still looks wrong after updating, click "Empty cache" on YARPP's settings page
+* Bugfix: Fixes the `weight` and `require_tax` shortcode attributes, and a crash on PHP 8 when `threshold` isn't a number
+* Bugfix: Saving settings no longer turns off usage data. You can now turn it on or off under Help > Optional Data Collection
+* Bugfix: Saving settings no longer loses excluded categories and tags on WordPress versions before 4.5
+* New: "Matching details" in the post editor's related posts box shows what YARPP matches on and when the list was last updated
+* Enhancement: The YARPP block's thumbnail preview now looks right in the block editor
+* Enhancement: Easier to read Help tabs on YARPP's settings page
+* Removed: The example template for the Yet Another Photoblog plugin. Copies in your theme keep working
+* Tested on WordPress 7.2
 
 = 5.30.11 (11-November-2024) =
 * Bugfix: Resolves minor Unauthenticated Broken Access Control bug
@@ -1089,465 +1104,9 @@ After a break of many years, the plugin is 100% supported now that the baton has
 * Added `yarpp_map_post_types` filter to programmatically specify what post types should be looked at for automatic displays
 * Added option to send YARPP setting and usage information back to YARPP (off by default). This information will be used to make more informed decisions about future YARPP development. More info available in the settings.
 
-= 3.5.6 =
-* Typo fix for postmeta cache
-* Added Traditional Chinese (Taiwan, `zh_TW`) localization by Pseric
-
-= 3.5.5 =
-* Quick bugfix for how admin screen code was loaded in in WordPress < 3.3.
-
-= 3.5.4 =
-* New Help tab, which displays help text from the readme.
-* Retina icons! Now served faster, in sprite form.
-* Added Croatian (`hr`) localization by gocroatia.com
-* Cleanup:
-	* Bugfix: stopwords would not be loaded if WPLANG is defined but blank.
-	* Added new `stats` method to `YARPP_Cache_*` objects.
-	* Load meta boxes on `screen_option` hook. Improves performance on admin pages.
-	* Changed default option of "show only previous posts" to `false` and removed FAQ text, as it no longer improves performance much.
-
-= 3.5.3 =
-* [Bugfix](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-no-related-posts-7): Fixed a common cause of "no related posts"!
-* Better post revision handling
-* [Bugfix](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-database-errors-upon-activation): setup wasn't automatic for network activations.
-* Code cleanup:
-	* [Bugfix](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-latin1-instead-of-utf-8): tables should be created using WordPress charset settings
-	* YARPP_Cache_*::update methods are now protected
-	* Simplified some post status transition handling
-	* Ensure that `delete_post` hook receives relevant post ID information
-	* Various functions now refer to the `enforce` method which will activate if it's a new install, or else upgrade if necessary. (Part of the fix for the network activation above.)
-
-= 3.5.2 =
-* [Bugfix](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-bug-found-with-solution): fix an unfortunate typo which caused "no related posts" on many environments with non-MyISAM tables
-* Fixed a bug where related posts would not be recomputed on post update, on environments using the `table` YARPP cache method and a persistent object caching system, like W3 Total Cache or memcached
-* [Bugfix](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-351-error-call-to-a-member-function): reference to `get_post_types()` failed in ajax display
-* Fixed a bug where some RSS display options were not being obeyed
-* Fixed a bug where the "automatic display" was being displayed on some custom post types without any control.
-* Localizations:
-	* Added Czech (`cs_CZ`) localization by Zdenek Hejl
-	* Added Serbian (`sr_RS`) by Zarko Zivkovic
-	* Fixed bug in Dutch localization
-* Clarified readme to require WordPress 3.1
-* Code cleanup:
-	* PHP 5.3+: replaced an instance of `ereg_replace`
-	* Removed warning on settings save
-	* Sometimes [a warning]((https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-warning-invalid-argument-supplied-for-foreach)) was printed on upgrade from YARPP < 3.4.4
-	* Fixed [PHP warning](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-php-warning) when no taxonomies are considered
-	* No longer using `clear_pre` function which has been deprecated since WordPress 3.4.
-
-= 3.5.1 =
-* [Bugfix](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-catchable-fatal-error-object-of-class-stdclass-could-not-be-converted-to-string): change `$yarpp->get_post_types()` to return array of names by default
-* Ensure that all supported post types are used when "display results from all post types" is set
-= 3.5 =
-* New public YARPP query API, which supports custom post types
-	* Documentation in the "other notes" section of the readme
-	* Changed format of `weight`, `template`, `recent` parameters in options and in optional args
-* Further main query optimization:
-	* What's cooler than joining four tables? Joining two.
-	* Exclude now simply uses `term_taxonomy_id`s instead of `term_id`s
-* Bugfix: "related posts" preview metabox was not always working properly
-* Changes to the `related_*()` and `yarpp_related()` function signatures.
-* Added "consider with extra weight" to taxonomy criteria as well
-* Code cleanup:
-	* Don't clear the cache when it's already empty
-	* `protect` the `sql` method as it shouldn't be `public`
-	* Further use of utility functions from 3.1 like `wp_list_pluck()`
-	* New constant, `YARPP_EXTRA_WEIGHT` to define the "extra weight." By default, it's 3.
-* Localizations:
-	* Added Slovak (`sk_SK`) localization by Forex
-	* Added Romanian (`ro_RO`) localization by Uhren Shop
-	* Updated `it_IT`, `ko_KR`, `fr_FR`, `sv_SE`, `ja` localizations
-
-= 3.4.3 =
-* Bugfix: keywords were not getting cleared on post update, meaning new posts (which start blank) were not getting useful title + body keyword matches. This often resulted in "no related posts" for new posts.
-* Postmeta cache: make sure to clear keyword cache on flush too
-* Make welcome pointer more robust
-* More custom post type support infrastructure
-* Updated Turkish localization by Barış Ünver
-
-= 3.4.2 =
-* [Bugfix](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-not-working-version-341-and-custom-template): 3.4 and 3.4.1 assumed existence of `wp_posts` table.
-* Fix typo in `yarpp-template-random.php` example template file
-* Improve compatibility with DB Cache Reloaded plugin which doesn't properly implement `set_charset` method.
-
-= 3.4.1 =
-* [Bugfix](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-34-images-problem-using-template): restore `global $post` access to custom templates
-* [Bugfix](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-some-clarification-assistance) for missing `join_filter` on bypass cache
-* Bugfixes to query changes:
-	* [Bugfix](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-34-images-problem-using-template/page/2?replies=36#post-2498791): Shared taxonomy terms were not counted correctly
-	* [Bugfix](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-use-2-times-related_posts-in-the-singlephp-longer-works): exclusion was not working
-* [Bugfix](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-34-images-problem-using-template/page/2?replies=36#post-2498791): "disallow" terms were not being displayed for custom taxonomies.
-* Add defaults for the `post_type` arg
-* Strengthen default post ID values for `related_*` functions
-* Added nonce to cache flushing. If you would like to manually flush the cache now, you must use the [YARPP Experiments](https://wordpress.org/extend/plugins/yarpp-experiments/) plugin.
-* Updated `sv_SE`, `ko_KR`, `fr_FR` localizations
-
-= 3.4 =
-* Major optimizations to the main related posts query, in particular with regard to taxonomy lookups
-	* Performance improvements on pages with "no related posts"
-* Now can consider custom taxonomies (of posts and pages), in addition to tags and cateogories! Custom taxonomies can also be used to exclude certain content from The Pool.
-* Add welcome message, inviting users to check out the settings page
-* [Bug fix](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-version-333-breaks-templates-in-widget): Custom templates could not be used in widget display
-* Significant code cleanup
-	* Move many internal functions into a global object `$yarpp` of class `YARPP`; references to the global `$yarpp_cache` should now be to global `$yarpp->cache`
-	* Created the "bypass" cache engine which is used when custom arguments are specified.
-		* Switch to bypass cache for demos
-	* Now only clears cache on post update, and only computes results for actual posts, not revisions (thanks to Andrei Mikhaylov)
-	* Removed the many different options entries, replacing them with a single `yarpp` option (except `yarpp_version`)
-	* Fixed issues with display options field data escaping and slashing once and for all
-	* Streamlined keyword storage in `YARPP_Cache_Postmeta`
-	* Create `YARPP_Cache` abstract class
-	* Updated minor bug for computing how many results should be cached
-	* Adding some filters: yarpp_settings_save, yarpp_blacklist, yarpp_blackmethods, yarpp_keywords_overused_words, yarpp_title_keywords, yarpp_body_keywords, yarpp_extract_keywords
-	* New systematic use of YARPP_ constants to communicate cache status
-	* Use `get_terms` to load terms
-* Get lazy and embrace asynchronicity:
-	* Implement lazy/infinite scrolling for the "disallow tags" and "disallow categories," so the YARPP settings screen doesn't lock up the browser for sites which have a crazy number or tags or categories
-	* Don't compute related posts for the metabox on the edit screen; display them via ajax instead
-	* Only clear cache on post save, not recompute
-* Added `yarpp_get_related()` function can be used similar to `get_posts()`
-* Support for [YARPP Experiments](https://wordpress.org/extend/plugins/yarpp-experiments/).
-* Fix formatting of the Related Posts meta box
-* Localizations
-	* Updated `it_IT` localization
-	* Added Portuguese stopwords by Leandro Coelho Logística Descomplicada
-
-= 3.3.3 =
-* [Bug fix](https://wordpress.org/support/topic/no-related-posts-1): a fix for keyword computation for pages; should improve results on pages. May require flushing of cache: see FAQ for instructions.
-* Init YARPP on the `init` action, [for compatibility with WPML](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-load-sequence-yarpp-starts-before-the-wordpress-init-completes)
-* Updated Polish, Italian, and Japanese localizations; added Dutch stopwords by Paul Kessels
-* Code cleanup:
-	* Minor speedup to unnecessarily slow i18n code
-	* Fixed fatal error in postmeta keyword caching code
-	* Fewer `glob`s
-	* [Bug fix](https://wordpress.org/support/topic/the-problem-when-publish-a-post): ignore empty `blog_charset`s
-
-= 3.3.2 =
-* [Bugfix](https://wordpress.org/support/topic/missing-translate-strings): removed an unlocalized string
-* Bugfix for users of WordPress 3.0.x.
-
-= 3.3.1 =
-* Quick bugfix to [relatedness options panel bug](https://wordpress.org/support/topic/relatedness-options-for-titles-and-bodies-cant-be-changed)
-
-= 3.3 =
-* Pretty major rewrite to the options page for extensibility and screen options support
-	* By default, the options screen now only show the display options. "The Pool" and "Relatedness" options can be shown in the screen options tab in the top right corner of the screen.
-	* Removed the "reset options" button, because it wasn't actually doing anything.
-* Rebuilt the new version notice to actually have a link which triggers the WordPress plugin updater, at least for new full versions
-* Changed default "relatedness" settings to not consider categories, to improve performance
-* Added BlogGlue partnership module
-* Localizations
-	* Quick fix to Czech word list file name
-	* Updated Italian localization (`it_IT`)
-	* Added Hungarian (`hu_HU`) by daSSad
-	* Added Kazakh (`kk_KZ`) by DachaDecor
-	* Added Irish (`gb_IR`) by Ray Gren
-
-= 3.2.2 =
-* Now [ignores soft hyphens](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-french-overused-words) in keyword construction
-* Minor fix for "cross-relate posts and pages" option and more accurate `related_*()` results across post types
-* Localization updates:
-	* Updated `de_DE` German localization files
-	* Fixed an encoding issue in the `pt_PT` Portuguese localization files
-	* Added `es_ES` Spanish localization by Rene of WordPress Webshop
-	* Added `ge_KA` Georgian by Kasia Ciszewski of Find My Hosting
-	* Added Czech (`cs_CZ`) overused words list [by berniecz](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-french-overused-words)
-
-= 3.2.1 =
-* Bugfix: [Duplicate results shown for some users](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-yarpp-post-duplicate-related-articles)
-* Bugfix: [With PHP4, the "related posts" would simply show the current post](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-yarpp-showing-same-post)
-	* This was due to an issue with [object references in PHP4](http://www.obdev.at/developers/articles/00002.html). What a pain!
-	* A big thanks to Brendon Held of inMotion Graphics for being incredibly patient and letting me try out different diagnostics on his server.
-* Better handling of [`post_status` transitions](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-changed-post-to-draft-still-showing-up-as-related-to-other-posts).
-* Bugfix: [the widget was not working on pages](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-showing-yarp-widget-in-pages-and-subpages)
-* Added overused words list for French, thanks to [saymonz](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-french-overused-words)
-* Minor code cleanup:
-	* Fixed [a bug in `yarpp_related_exists()`](https://wordpress.org/support/topic/plugin-yet-another-related-posts-plugin-fatal-error-call-to-undefined-method-yarpp_cache_tablesstart_yarpp_time)
-	* Removed legacy code for gracefully upgrading from YARPP versions < 1.5 and working with WordPress versions < 2.8.
-	* Cleanup of `yarpp_upgrade_check()` calling
-	* Cleanup of `yarpp_version_json()`, including caching and minor security fix
-	* Eliminated a couple globals
-	* Cleaned up some edge case causes for "unexpected output" on plugin activation
-	* Removed WP Help Center badge, as they are closing
-
-= 3.2 =
-* Better caching performance:
-  * Previously, the cache would never actually build up properly. This is now fixed. Thanks to Artefact for pointing this out.
-  * The appropriate caches are cleared after posts are deleted ([#1245](http://plugins.trac.wordpress.org/ticket/1245)).
-  * Caching is no longer performed while batch-importing posts.
-* A new object-based abstraction for the caching system. YARPP by default uses custom database tables (same behavior as 3.1.x), but you now have an option to use the `postmeta` table instead. To use `postmeta` caching, add `define('YARPP_CACHE_TYPE', 'postmeta');` to your `wp-config.php` file.<!--YARPP no longer uses custom tables! Both custom tables (`yarpp_related_cache` and `yarpp_keywords_cache`) are automatically removed if you have them. WordPress Post Meta is used instead for caching.-->
-* Localizations:
-	* added Bulgarian (`bg_BG`) by Flash Gallery
-	* added Farsi/Persian (`fa_IR`) by Moshen Derakhshan
-	* added Bahasa Indonesia (`id_ID`) by Hendry Lee of Kelayang
-	* added Norwegian (`nb_NO`) by Tom Arne Sundtjønn
-	* added Portuguese (`pt_PT`) by Stefan Mueller
-	* updated Lithuanian (`lt_LT`) by Mantas Malcius
-* Added WordPress HelpCenter widget for quick access to professional support.
-* Some code cleanup (bug [#1246](http://plugins.trac.wordpress.org/ticket/1246))
-* No longer supporting WordPress versions before 3.0, not because I suddenly started using something that requires 3.0, but in order to simplify testing.
-
-= 3.1.9 =
-* Added Standard Arabic localization (`ar`) by led
-* The Related Posts Widget now can also use custom templates. ([#1143](http://plugins.trac.wordpress.org/ticket/1143))
-* Fixed a [conflict with the Magazine Premium theme](https://wordpress.org/support/topic/419174)
-* Fixes a WordPress warning of "unexpected output" on plugin installation.
-* Fixes a PHP warning message regarding `array_key`.
-* Fixed a strict WordPress warning about capabilities.
-* Bugfix: widget now obeys cross-relate posts and pages option
-* For WPMU + Multisite users, reverted 3.1.8's `get_site_option`s to `get_option`s, so that individual site options can be maintained.
-
-= 3.1.8 =
-* Added Turkish localization (`tr_TR`)
-* Bugfix: related pages and "cross-relate posts and pages" functionality is now working again.
-* Some bare minimum changes for Multisite (WPMU) support.
-* Reimplemented the old "show only previous posts" option. May improve performance for sites with frequent new posts, as there is then no longer a need to recompute the previous posts' related posts set, as it cannot include the new post anyway.
-* Minor bugfix to threshold limiting.
-* Minor fix which may help reduce [`strip_tags()` errors](https://wordpress.org/support/topic/353588).
-* Updated FAQ.
-* Code cleanup.
-
-= 3.1.7 =
-* Added Egyptian Arabic localization (`ar_EG`)
-* Changed default option for automatic display of related posts in feeds to OFF. May improve performance for new users who use the default settings.
-* "Use template" options are now disabled when templates are not found. Other minor tweaks to options screen.
-* 3.1.7 has been lightly tested with WP 3.0. Multisite (WPMU) compatibility has not been tested yet.
-
-= 3.1.6 =
-* Added Latvian localization (`lv_LV`)
-* Added a template which displays post thumbnails; requires WordPress 2.9 and a theme which has post thumbnail support
-
-= 3.1.5 =
-* Quick bugfix to new widget template (removed extra quote).
-
-= 3.1.4 =
-* Improved widget code
-* Localization improvements - descriptions can now be localized
-* [Compatibility with PageBar](https://wordpress.org/support/topic/346714) - thanks to Latz for the patch!
-* Bugfix: [`related_posts_exist` was giving incorrect values](https://wordpress.org/support/topic/362347)
-* Bugfix: [SQL error for setups with blank DB_CHARSET](https://wordpress.org/support/topic/358757)
-
-= 3.1.3 =
-* Performance improvements:
-  * Turning off cache expiration, made possible by smarter caching system of 3.1 - should improve caching database performance over time.
-  * [updated primary key for cache](https://wordpress.org/support/topic/345070) by Pinoy.ca - improves client-side pageload times.
-* Code cleanup
-  * Rewrote `include` and `require` paths
-* Bugfix: localizations were not working with WordPress 2.9 ([a CodeStyling Localizations bug](https://wordpress.org/support/topic/343389))
-* Bugfix: [redundant entries for "unrelatedness" were being inserted](https://wordpress.org/support/topic/344859)
-* Bugfix: [`yarpp_clear_cache` bug on empty input](https://wordpress.org/support/topic/343001)
-* Version checking code no longer uses Snoopy.
-* New localization: Hindi by Outshine Solutions
-
-= 3.1.2 =
-* Bugfix: [saving posts would sometimes timeout](https://wordpress.org/support/topic/343001)
-
-= 3.1.1 =
-* [Possible fix for the "no related posts" issue](https://wordpress.org/support/topic/284209/page/2) by [vkovalcik](https://wordpress.org/support/profile/5032111)
-* Bugfix: [slight optimization to keyword function](https://wordpress.org/support/topic/284209/page/2) by [vkovalcik](https://wordpress.org/support/profile/5032111)
-* Bugfix: [regex issue with br-stripping](https://wordpress.org/support/topic/323823)
-
-= 3.1 =
-* New snazzy options screen
-* Smarter, less confusing caching
-  * No more manual caching option—"on the fly" caching is always on now.
-* Bugfix: [fixed related pages functionality](https://wordpress.org/support/topic/273008)
-* Bugfix: [an issue with options saving](https://wordpress.org/support/topic/312637)
-* Bugfix: [a slash escaping bug](https://wordpress.org/support/topic/315560)
-* Minor fixes:
-  * Fixed `yarpp_settings_link` dependency when disabled.
-  * Breaks (&lt;br /&gt;) are now stripped out of titles.
-  * Added plugin incompatibility info for Pagebar.
-  * Faster post saving.
-
-= 3.0.13 =
-* Quick immediate bugfix to 3.0.12
-
-= 3.0.12 =
-* Yet another DISQUS note... sigh.
-* Changed [default markup](https://wordpress.org/support/topic/307890) to be make the output validate better.
-* Reformatted the version log in readme.txt
-* Added a Settings link to the plugins page
-* Some initial WPML support:
-  * Tweaked a SQL query so that it was WPML compatible
-  * Added YARPP template to be used with WPML
-* Added Hebrew localization
-
-= 3.0.11 =
-* Quick fix for `compare_version` code.
-
-= 3.0.10 =
-* Added Ukrainian localization
-* Incorporated a quick update for the widget display [thanks to doodlebee](https://wordpress.org/support/topic/281575).
-* Now properly uses `compare_version` in lieu of old hacky versioning.
-
-= 3.0.9 =
-* Added Uzbek, Greek, Cypriot Greek, and Vietnamese localizations
-* Further bugfixes for the [pagination issue](https://wordpress.org/support/topic/267350)
-
-= 3.0.8 =
-* Bugfix: [a pagination issue](https://wordpress.org/support/topic/267350) (may not be completely fixed yet)
-* Bugfix: a quick bugfix for widgets, thanks to Chris Northwood
-* Added Korean and Lithuanian localizations
-* Bugfix: [when ad-hoc caching was off, the cached status would always say "0% cached" ](https://wordpress.org/support/topic/286395)
-* Bugfix: enabled Polish and Italian stopwords and [fixed encoding of Italian stopwords](https://wordpress.org/support/topic/288808).
-* Bugfix: `is_single` and other such flags are now set properly within the related posts Loop (as a result, now [compatible with WP Greet Box](https://wordpress.org/support/topic/288230))
-* Confirmed compatibility with 2.8.2
-* Bugfix: [the Related Posts metabox now respects the Screen Options](https://wordpress.org/support/topic/289290)
-
-= 3.0.7 =
-* Bugfix: additional bugfix for widgets.
-* Reinstating excerpt length by number of words (was switched to letters in 3.0.6 without accompanying documentation)
-* Localizations:
-  * Updated Italian
-  * Added Belarussian by Fat Cow
-* Confirmed compatibility with 2.8.1
-
-= 3.0.6 =
-* Bugfix: [updated excerpting to use `wp_html_excerpt`](https://wordpress.org/support/topic/268934) (for WP 2.5+)
-* Bugfix: [fixed broken widget display](https://wordpress.org/support/topic/276031)
-* Added Russian (`ru_RU`) localization by Marat Latypov
-* Confirmed 2.8 compatibility
-* Added note on [incompatibility with SEO Pager plugin](https://wordpress.org/support/topic/267966)
-
-= 3.0.5 =
-* Added link to manual SQL setup information [by request](https://wordpress.org/support/topic/266752)
-* Added Portuguese localization
-* Updated info on "on the fly" caching - it is *strongly recommended* for larger blogs.
-* Updated "incomplete cache" warning message so it is only displayed when the "on the fly" option is off.
-
-= 3.0.4 =
-* A fix to the version checking in the options page - now uses Snoopy
-* Adding Dutch localization
-
-= 3.0.3 =
-* Reinstated the 3.0.1 bugfix for includes
-* Bugfix: Fixed encoding issue in keyword caching algorithm
-* Bugfix: One SQL query assumed `wp_` prefix on tables
-* Added Polish localization
-* Added note on DISQUS in readme
-* Making some extra strings localizable
-* Bugfix: [a problem with the Italian localization](https://wordpress.org/support/topic/265952)
-
-= 3.0.2 =
-* Bugfix: [Templating wasn't working with child templates.](https://wordpress.org/support/topic/265515)
-* Bugfix: In some situations, [SQL errors were printed in the AJAX preview displays](https://wordpress.org/support/topic/265728).
-
-= 3.0.1 =
-* Bugfix: In some situations before YARPP options were updated, an `include` PHP error was displayed.
-
-= 3.0 =
-* Major new release!
-* Caching for better SQL performance
-* A new templating feature for custom related posts displays
-* Cleaned up options page
-* New and updated localizations
-
-= 2.1.6 =
-* Versioning bugfix - same as 2.1.5
-
-= 2.1.5 =
-* Bugfix: In certain scenarios, [related posts would be displayed in RSS feeds even when that option was off](https://wordpress.org/support/topic/216145)
-* Bugfix: The `related_*()` functions were missing the `echo` parameter
-* Some localization bugfixes
-* Localizations:
-	* Japanese (`ja`) by Michael Yoshitaka Erlewine
-
-= 2.1.4 =
-* Bugfix: [Settings' sumbmit button took you to PayPal](https://wordpress.org/support/topic/214090)
-* Bugfix: Fixed [keyword algorithm for users without `mbstring`](https://wordpress.org/support/topic/216420)
-* Bugfix: `title` attributes were not properly escaped
-* Bugfix: [keywords did not filter tags](https://wordpress.org/support/topic/218211). (This bugfix may vastly improve "relatedness" on some blogs.)
-* Localizations:
-	* Simplified Chinese (`zh_CN`) by Jor Wang (mail at jorwang dot com) of jorwang.com
-	* German (`de_DE`) by Michael Kalina of 3th.be
-* The "show excerpt" option now shows the first `n` words of the excerpt, rather than the content ([by request](https://wordpress.org/support/topic/212577))
-* Added an `echo` parameter to the `related_*()` functions, with default value of `true`. If `false`, the function will simply return the output.
-* Added support for the [AllWebMenus Pro](https://wordpress.org/extend/plugins/allwebmenus-wordpress-menu-plugin/) plugin
-* Further internationalization:
-	* the donate button! ^^
-	* overused words lists ([by request](https://wordpress.org/support/topic/159359))), with a German word list.
-
-= 2.1.3 =
-* Bugfix: Turned off [the experimental caching](https://wordpress.org/support/topic/216194#post-894440) which shouldn't have been on in this release...
-* Bugfix: an issue with the [keywords algorithm for non-ASCII characters](https://wordpress.org/support/topic/216078)
-
-= 2.1.2 =
-* Bugfix: MyISAM override handling bug
-
-= 2.1.1 =
-* Bugfix: keywords with forward slashes (\) could make the main SQL query ill-formed.
-* Bugfix: Added an override option for the [false MyISAM warnings](https://wordpress.org/support/topic/211043).
-* Preparing for localization! (See note at the bottom of the FAQ.)
-* Adding a debug mode--just try adding `&yarpp_debug=1` to your URL's and look at the HTML source.
-
-= 2.1 - The RSS edition! =
-* RSS feed support!: the option to automagically show related posts in RSS feeds and to customize their display, [by popular request](https://wordpress.org/support/topic/151766).
-* A link to [the Yet Another Related Posts Plugin RSS feed](https://wordpress.org/support/topic/208469).
-* Further optimization of the main SQL query in cases where not all of the match criteria (title, body, tags, categories) are chosen.
-* A new format for pushing arguments to the `related_posts()` functions.
-* Bugfix: [compatibility](https://wordpress.org/support/topic/207286) with the [dzoneZ-Et](https://wordpress.org/extend/plugins/dzonez-et/) and [reddZ-Et](https://wordpress.org/extend/plugins/reddz-et/) plugins.
-* Bugfix: `related_*_exist()` functions produced invalid queries
-* A warning for `wp_posts` with non-MyISAM engines and semi-compatibility with non-MyISAM setups.
-* Bugfix: [a better notice for users of Wordpress < 2.5](http://www.mattcutts.com/blog/wordpress-plugin-related-posts/#comment-131194) regarding the "compare tags" and "compare categories" features.
-
-= 2.0.6 =
-* A quick emergency bugfix (In one instance, assumed existence of `wp_posts`)
-
-= 2.0.5 =
-* Further optimized algorithm - should be faster on most systems. Good bye [subqueries](http://dev.mysql.com/doc/refman/5.0/en/unnamed-views.html)!
-* Bugfix: restored MySQL 4.0 support
-* Bugfix: [widgets required the "auto display" option](https://wordpress.org/support/topic/190454)
-* Bugfix: sometimes default values were not set properly on (re)activation
-* Bugfix: [quotes in HTML tag options would get escaped](https://wordpress.org/support/topic/199139)
-* Bugfix: `user_level` was being checked in a deprecated manner
-* A helpful little tooltip for the admin-only threshold display
-
-= 2.0.4 - what 2.0 should have been =
-* Bugfix: new fulltext query for MySQL 5 compatibility
-* Bugfix: updated `apply_filters` to work with WP 2.6
-
-= 2.0.3 =
-* Bugfix: [2.0.2 accidentally required some tags or categories to be disabled](https://wordpress.org/support/topic/188745)
-
-= 2.0.2 =
-* Versioning bugfix (rerelease of 2.0.1)
-
-= 2.0.1 =
-* Bugfix: [`admin_menu` instead of `admin_head`](http://konstruktors.com/blog/wordpress/277-fixing-postpost-and-ozh-absolute-comments-plugins/)
-* Bugfix: [a variable scope issue](https://wordpress.org/support/topic/188550) crucial for 2.0 upgrading
-
-= 2.0 =
-* New algorithm which considers tags and categories, by frequent request
-* Order by score, date, or title, [by request](https://wordpress.org/support/topic/158459)
-* Excluding certain tags or categories, [by request](https://wordpress.org/support/topic/161263)
-* Sample output displayed in the options screen
-* Bugfix: [an excerpt length bug](https://wordpress.org/support/topic/155034?replies=5)
-* Bugfix: now compatible with the following plugins:
-	- diggZEt
-	- WP-Syntax
-	- Viper's Video Quicktags
-	- WP-CodeBox
-	- WP shortcodes
-
-= 1.5.1 =
-* Bugfix: standardized directory references to `yet-another-related-posts-plugin`
-
-= 1.5 =
-* Simple installation: automatic display of a basic related posts install
-* code and variable cleanup
-* FAQ in the documentation
-
-= 1.1 =
-* Related pages support!
-* Also, uses `apply_filters` to apply whatever content text transformation you use (Wikipedia link, Markdown, etc.) before computing similarity.
-
-= 1.0.1 =
-* Bugfix: 1.0 assumed you had Markdown installed
-
-= 1.0 =
-* Initial upload
+= Older versions =
+* For version 3.5.6 and older, [see changelog.txt](https://plugins.svn.wordpress.org/yet-another-related-posts-plugin/trunk/changelog.txt)
 
 == Upgrade Notice ==
-= 5.30.11 =
-We update YARPP regularly so we can keep making it better for you. Update to the latest version for the latest features and improvements. Thank you for using YARPP!
+= 5.30.12 =
+Security release: please update now. If you saved YARPP's settings on WordPress 7.2, check your custom HTML afterwards, because a bug could damage it. If a related posts list looks wrong after updating, click "Empty cache" on YARPP's settings page.

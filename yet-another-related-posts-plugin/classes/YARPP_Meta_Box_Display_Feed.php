@@ -62,6 +62,6 @@ class YARPP_Meta_Box_Display_Feed extends YARPP_Meta_Box {
 
 		$this->displayorder( 'rss_order', 'rss_displayed' );
 
-		$this->checkbox( 'rss_promote_yarpp', __( 'Link to YARPP?', 'yet-another-related-posts-plugin' ) . " <span class='yarpp_help dashicons dashicons-editor-help' data-help='" . esc_attr( sprintf( __( 'This option will add the code %s These links are greatly appreciated and keeps us motivated.', 'yet-another-related-posts-plugin' ), '<code>' . htmlspecialchars( sprintf( __( "Powered by <a href='%s' title='WordPress Related Posts Plugin' target='_blank'>YARPP</a>.", 'yet-another-related-posts-plugin' ), 'https://yarpp.com' ) ) . '</code>' ) ) . "'>&nbsp;</span>", 'rss_displayed' );
+		$this->checkbox( 'rss_promote_yarpp', __( 'Link to YARPP?', 'yet-another-related-posts-plugin' ) . " <span class='yarpp_help dashicons dashicons-editor-help' data-help='" . esc_attr( sprintf( /* translators: %s: HTML code */ __( 'This option will add the code %s These links are greatly appreciated and keeps us motivated.', 'yet-another-related-posts-plugin' ), '<code>' . htmlspecialchars( sprintf( /* translators: %s: address of the YARPP website */ __( "Powered by <a href='%s' title='WordPress Related Posts Plugin' target='_blank'>YARPP</a>.", 'yet-another-related-posts-plugin' ), 'https://yarpp.com' ) ) . '</code>' ) ) . "'>&nbsp;</span>", 'rss_displayed' );
 	}
 }

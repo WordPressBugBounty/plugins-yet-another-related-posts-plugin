@@ -594,7 +594,8 @@ jQuery(function ($) {
 				frame.html(loading);
 			},
 			success: function (html) {
-				frame.html('<pre>' + html + '</pre>');
+				// The response is already escaped and wrapped in a <pre> by pretty_echo().
+				frame.html(html);
 			},
 			dataType: 'html',
 		});
@@ -610,6 +611,45 @@ jQuery(function ($) {
 	);
 
 	display_optin_data();
+
+	// The usage data checkbox is in the Help panel, outside the settings form, so save it when it changes.
+	$('#yarpp-optin').on('change', function () {
+		var box = $(this),
+			status = $('#yarpp-optin-status'),
+			enable = box.prop('checked');
+
+		function failed() {
+			box.prop('checked', !enable);
+			status.text(yarpp_messages.error);
+		}
+
+		box.prop('disabled', true);
+		status.text(yarpp_messages.optin_saving);
+		$.ajax({
+			type: 'POST',
+			url: ajaxurl,
+			data: {
+				action: enable ? 'yarpp_optin_enable' : 'yarpp_optin_disable',
+				_ajax_nonce: box.attr(
+					enable ? 'data-enable-nonce' : 'data-disable-nonce',
+				),
+			},
+			success: function (reply) {
+				if (reply.trim() === 'ok') {
+					status.text(
+						enable ? yarpp_messages.optin_on : yarpp_messages.optin_off,
+					);
+				} else {
+					failed();
+				}
+			},
+			error: failed,
+			complete: function () {
+				box.prop('disabled', false).trigger('focus');
+			},
+			dataType: 'text',
+		});
+	});
 
 	function sync_no_results() {
 		var value = $(this).find('input').attr('value');

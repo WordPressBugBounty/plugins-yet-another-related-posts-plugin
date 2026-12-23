@@ -110,7 +110,12 @@ class YARPP_Cache_Tables extends YARPP_Cache {
 		$threshold = $this->core->get_option( 'threshold' );
 		if ( $this->yarpp_time ) {
 
-			$arg = str_replace( "$wpdb->posts.ID = ", "yarpp.score >= $threshold AND yarpp.reference_ID = ", $arg );
+			// Always prepare the threshold. The saved setting can be any text.
+			$arg = str_replace(
+				"$wpdb->posts.ID = ",
+				$wpdb->prepare( 'yarpp.score >= %f AND yarpp.reference_ID = ', (float) $threshold ),
+				$arg
+			);
 
 			$recent = $this->core->get_option( 'recent' );
 			if ( (bool) $recent ) {

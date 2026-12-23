@@ -81,6 +81,12 @@ abstract class YARPP_Cache {
 
 		// If not cached, process now:
 		if ( $status === YARPP_NOT_CACHED || $force ) {
+			// Shortcodes, feeds and so on share this list, so save enough posts for the site's setting even if this call
+			// needs fewer. sql() does the same for the feed's setting. Ignore a limit that isn't a whole number, such as
+			// "500x", as YARPP::parse_args() does.
+			$requested_limit = isset( $args['limit'] ) ? (int) filter_var( $args['limit'], FILTER_VALIDATE_INT ) : 0;
+			$args['limit']   = max( $requested_limit, (int) $this->core->get_option( 'limit' ) );
+
 			$status = $this->update( (int) $reference_ID, $args );
 		}
 		// Despite our earlier check, somehow the database doesn't seem to be setup properly
@@ -165,7 +171,8 @@ abstract class YARPP_Cache {
 			$this->score_override = ( isset( $q->query_vars['orderby'] ) && $q->query_vars['orderby'] === 'score' );
 
 			if ( ! empty( $q->query_vars['showposts'] ) ) {
-				$this->online_limit = $q->query_vars['showposts'];
+				// This must be a number, because limit_filter() doesn't escape it. With 0, it leaves WordPress's limit alone.
+				$this->online_limit = max( 0, (int) $q->query_vars['showposts'] );
 			} else {
 				$this->online_limit = false;
 			}
@@ -205,7 +212,7 @@ abstract class YARPP_Cache {
 		extract( $this->core->parse_args( $args, $options ) );
 
 		// The maximum number of items we'll ever want to cache
-		$limit = max( $limit, $this->core->get_option( 'rss_limit' ) );
+		$limit = max( 0, (int) $limit, (int) $this->core->get_option( 'rss_limit' ) );
 
 		// Fetch keywords
 		$keywords = $this->get_keywords( $reference_ID );
@@ -313,7 +320,7 @@ abstract class YARPP_Cache {
 
 		// HAVING
 		// number_format fix suggested by vkovalcik! :)
-		$safethreshold = number_format( max( $threshold, 0.1 ), 2, '.', '' );
+		$safethreshold = number_format( max( (float) $threshold, 0.1 ), 2, '.', '' );
 		/**
 		 * @since 3.5.3: ID=0 is a special value; never save such a result.
 		 */
@@ -345,12 +352,45 @@ abstract class YARPP_Cache {
 		);
 
 		if ( $this->core->debug ) {
-			echo "<!-- $newsql -->";
+			// The query contains keywords from the post, so only show it to people who can read that post.
+			echo $this->visitor_can_read( $reference_ID )
+				? "<!-- $newsql -->"
+				: '<!-- YARPP: query hidden because you are not allowed to read post ' . (int) $reference_ID . '. Log in, or enter its password. -->';
 		}
 
 		$this->last_sql = $newsql;
 
 		return $newsql;
+	}
+
+	/**
+	 * Whether the current visitor, logged in or not, can read a post. Check this before showing keywords or
+	 * anything else that contains text from the post.
+	 *
+	 * @since 5.30.12
+	 *
+	 * @param int $post_ID
+	 * @return bool
+	 */
+	public function visitor_can_read( $post_ID ) {
+		$post = get_post( $post_ID );
+		if ( ! $post ) {
+			return true; // There is nothing to hide.
+		}
+		$type = get_post_type_object( $post->post_type );
+		if ( ! $type ) {
+			return false;
+		}
+		if ( current_user_can( 'edit_post', $post->ID ) ) {
+			return true;
+		}
+		// The same rule as is_post_type_viewable(), which needs WordPress 4.4.
+		$is_viewable_type = $type->publicly_queryable || ( $type->_builtin && $type->public );
+		if ( ! $is_viewable_type || post_password_required( $post ) ) {
+			return false;
+		}
+		$status = get_post_status_object( get_post_status( $post ) );
+		return ( $status && $status->public ) || current_user_can( 'read_post', $post->ID );
 	}
 
 	private function tax_criteria( $reference_ID, $taxonomy ) {

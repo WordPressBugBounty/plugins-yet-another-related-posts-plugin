@@ -4,6 +4,10 @@ YARPP Template: Starter Template
 Description: A simple starter example template that you can edit.
 Author: YARPP Team
 */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 
 <?php

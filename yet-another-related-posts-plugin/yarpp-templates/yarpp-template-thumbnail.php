@@ -4,6 +4,10 @@ YARPP Template: Thumbnails
 Description: This template returns the related posts as thumbnails in an ordered list. Requires a theme which supports post thumbnails.
 Author: YARPP Team
 */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 
 <?php

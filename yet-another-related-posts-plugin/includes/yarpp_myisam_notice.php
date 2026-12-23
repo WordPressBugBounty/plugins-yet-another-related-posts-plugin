@@ -3,14 +3,19 @@
  * @var $yarpp YARPP
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( $yarpp->db_options->has_fulltext_db_error() ) {
 	?>
 	<div class="notice notice-error" >
 		<span class="yarpp-red"><?php esc_html_e( 'Full-text Index creation did not work!', 'yet-another-related-posts-plugin' ); ?></span><br/>
 		<?php
 			printf(
+				/* translators: %s: error message from the database */
 				esc_html__( 'There was an error adding the full-text index to your posts table: %s', 'yet-another-related-posts-plugin' ),
-				$yarpp->db_options->get_fulltext_db_error()
+				esc_html( $yarpp->db_options->get_fulltext_db_error() )
 			);
 			$yarpp->db_options->delete_fulltext_db_error_record();
 		?>

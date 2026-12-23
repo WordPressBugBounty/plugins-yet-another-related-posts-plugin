@@ -1,4 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 // two YARPP-specific Template Tags, to be used in the YARPP-template Loop.
 

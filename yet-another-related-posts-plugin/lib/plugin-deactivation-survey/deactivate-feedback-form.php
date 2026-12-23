@@ -5,6 +5,10 @@
  * @package shareaholic
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( ! is_admin() ) {
 	return;
 }

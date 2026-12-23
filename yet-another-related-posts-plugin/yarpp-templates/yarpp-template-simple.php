@@ -4,6 +4,10 @@ YARPP Template: Simple List
 Description: This template returns posts in an unordered list.
 Author: YARPP Team
 */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 
 <?php

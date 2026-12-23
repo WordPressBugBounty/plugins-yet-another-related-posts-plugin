@@ -4,6 +4,11 @@
  * @global $wp_version string
  * @global $yarpp YARPP
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 global $wpdb, $wp_version, $yarpp;
 
 /* Check to see that templates are in the right place */
@@ -44,17 +49,16 @@ if ( current_user_can( 'update_plugins' ) ) {
 		echo '<div class="updated"><p>';
 		$details_url = self_admin_url( 'plugin-install.php?tab=plugin-information&plugin=' . $slug . '&TB_iframe=true&width=600&height=800' );
 		printf(
+			/* translators: 1: name of this plugin, 2: address of the details page, 3: name of this plugin, 4: version number, 5: address that starts the update */
 			__(
-				'There is a new version of %1$s available.' .
-				'<a href="%2$s" class="thickbox" title="%3$s">View version %4$s details</a>' .
-				'or <a href="%5$s">update automatically</a>.',
+				'There is a new version of %1$s available.<a href="%2$s" class="thickbox" title="%3$s">View version %4$s details</a>or <a href="%5$s">update automatically</a>.',
 				'yet-another-related-posts-plugin'
 			),
 			$plugin_name,
 			esc_url( $details_url ),
 			esc_attr( $plugin_name ),
-			$yarpp_version_info['current']['version'],
-			wp_nonce_url( self_admin_url( 'update.php?action=upgrade-plugin&plugin=' ) . $file, 'upgrade-plugin_' . $file )
+			esc_html( $yarpp_version_info['current']['version'] ),
+			esc_url( wp_nonce_url( self_admin_url( 'update.php?action=upgrade-plugin&plugin=' ) . $file, 'upgrade-plugin_' . $file ) )
 		);
 		echo '</p></div>';
 
@@ -62,13 +66,13 @@ if ( current_user_can( 'update_plugins' ) ) {
 
 		echo '<div class="updated"><p>';
 		printf(
+			/* translators: 1: version number, 2: download address */
 			__(
-				'There is a new beta (%s) of Yet Another Related Posts Plugin. ' .
-				'You can <a href="%s">download it here</a> at your own risk.',
+				'There is a new beta (%1$s) of Yet Another Related Posts Plugin. You can <a href="%2$s">download it here</a> at your own risk.',
 				'yet-another-related-posts-plugin'
 			),
-			$yarpp_version_info['beta']['version'],
-			$yarpp_version_info['beta']['url']
+			esc_html( $yarpp_version_info['beta']['version'] ),
+			esc_url( $yarpp_version_info['beta']['url'] )
 		);
 		echo '</p></div>';
 
@@ -82,13 +86,26 @@ require 'yarpp_myisam_notice.php';
 if ( isset( $_POST['update_yarpp'] ) && check_admin_referer( 'update_yarpp', 'update_yarpp-nonce' ) ) {
 	$new_options = array();
 	foreach ( $yarpp->default_options as $option => $default ) {
+		// The usage data checkbox is in the Help panel, not in this form, so leave that choice as it is.
+		if ( 'optin' === $option ) {
+			continue;
+		}
+		// If one of these isn't a valid number, keep the value that is already saved.
+		if ( 'threshold' === $option && isset( $_POST[ $option ] ) && ! is_numeric( $_POST[ $option ] ) ) {
+			continue;
+		}
+		if ( in_array( $option, array( 'limit', 'rss_limit' ), true ) && isset( $_POST[ $option ] )
+			&& false === filter_var( $_POST[ $option ], FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 0 ) ) ) ) {
+			continue;
+		}
 		if ( is_bool( $default ) ) {
 			$new_options[ $option ] = isset( $_POST[ $option ] );
 		}
 		if ( ( is_string( $default ) || is_int( $default ) ) &&
 			isset( $_POST[ $option ] ) && is_string( $_POST[ $option ] ) ) {
-			// Sanitize input
-			$new_options[ $option ] = stripslashes( wp_kses_post ($_POST[ $option ]) );
+			// WordPress adds slashes to $_POST. Remove them before wp_kses_post(): since WordPress 7.2 it
+			// no longer ignores them, and damages every quoted HTML attribute.
+			$new_options[ $option ] = wp_kses_post( wp_unslash( $_POST[ $option ] ) );
 		}
 	}
 
@@ -177,7 +194,7 @@ if ( isset( $_POST['update_yarpp'] ) && check_admin_referer( 'update_yarpp', 'up
 
 	yarpp_set_option( $new_options );
 
-	echo '<div class="updated fade"><p>' . __( 'Options saved!', 'yet-another-related-posts-plugin' ) . '</p></div>';
+	echo '<div class="updated fade"><p>' . esc_html__( 'Options saved!', 'yet-another-related-posts-plugin' ) . '</p></div>';
 }
 
 wp_nonce_field( 'meta-box-order', 'meta-box-order-nonce', false );

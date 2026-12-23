@@ -36,6 +36,10 @@ class YARPP_Shortcode {
 			),
 			'yarpp'
 		);
+
+		// These two are JSON, which escaping would break. YARPP::parse_args() reduces them to whole numbers instead.
+		$json_atts = array_intersect_key( $atts, array_flip( array( 'weight', 'require_tax' ) ) );
+
 		$atts = array_map(function ( $item ) {
 			// Sanitize user input.
 			$trimmed_value = trim( esc_attr ($item) );
@@ -50,8 +54,9 @@ class YARPP_Shortcode {
 			}
 			return $trimmed_value;
 		},
-			$atts
+			array_diff_key( $atts, $json_atts )
 		);
+		$atts = array_merge( $atts, $json_atts );
 
 		// Validate "limit" user input.
 		if ( isset( $atts['limit'] ) && $atts['limit'] ) {

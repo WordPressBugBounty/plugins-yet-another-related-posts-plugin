@@ -4,6 +4,10 @@ YARPP Template: Random Default
 Description: This template gives you a random other post in case there are no related posts
 Author: YARPP Team
 */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 
 <?php

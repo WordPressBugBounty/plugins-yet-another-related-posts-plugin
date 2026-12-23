@@ -8,6 +8,10 @@
  * More information on the custom templates is available at http://mitcho.com/blog/projects/yarpp-3-templates/
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( ! $this->diagnostic_using_thumbnails() ) {
 	$this->set_option( 'manually_using_thumbnails', true );
 }

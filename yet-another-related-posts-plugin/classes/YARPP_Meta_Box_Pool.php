@@ -5,18 +5,19 @@ class YARPP_Meta_Box_Pool extends YARPP_Meta_Box {
 		global $yarpp;
 
 		echo "<div class='yarpp_form_row yarpp_form_exclude'><div class='yarpp_form_label'>";
-		echo $string;
+		echo esc_html( $string );
 		if ( $_builtin == false ) {
 			echo " <span class='yarpp_help dashicons dashicons-info' data-help='" . esc_attr( __( 'This belongs to a custom taxonomy', 'yet-another-related-posts-plugin' ) ) . "'></span>";
 		}
-		echo "</div><div class='yarpp_scroll_wrapper'><div class='exclude_terms' id='exclude_{$taxonomy}'>";
+		echo "</div><div class='yarpp_scroll_wrapper'><div class='exclude_terms' id='exclude_" . esc_attr( $taxonomy ) . "'>";
 
 		$exclude_tt_ids   = wp_parse_id_list( yarpp_get_option( 'exclude' ) );
 		$exclude_term_ids = $yarpp->admin->get_term_ids_from_tt_ids( $taxonomy, $exclude_tt_ids );
 		if ( count( $exclude_term_ids ) ) {
+			// Pass the taxonomy first: WordPress before 4.5 doesn't accept it inside the array, and newer versions accept both.
 			$terms = get_terms(
+				$taxonomy,
 				array(
-					'taxonomy'   => $taxonomy,
 					'include'    => $exclude_term_ids,
 					'hide_empty' => false,
 				)
@@ -49,6 +50,7 @@ class YARPP_Meta_Box_Pool extends YARPP_Meta_Box {
 			// Clarify "topics" are from bbPress plugin
 			if ( $post_type->name == 'topic' && class_exists( 'bbPress' ) ) {
 				$post_type_title = sprintf(
+					/* translators: %s: name of a post type, such as "Topics" */
 					__( 'BuddyPress %s', 'yet-another-related-posts-plugin' ),
 					$post_type_title
 				);

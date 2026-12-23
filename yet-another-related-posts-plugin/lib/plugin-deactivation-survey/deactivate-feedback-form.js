@@ -170,6 +170,7 @@
 					data:		JSON.stringify( data ),
 					contentType: 'application/json',
 					dataType: 'json',
+					timeout: 5000, // Never keep people from deactivating the plugin. This calls error() below.
 					success:	function(response, textStatus) {
 						window.location.href = self.deactivateURL;
 					},

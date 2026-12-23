@@ -14,8 +14,8 @@ class YARPP_Meta_Box_Contact extends YARPP_Meta_Box {
 				'</a>' .
 			'</li>' .
 			'<li>' .
-				'<a href="https://twitter.com/yarpp" target="_blank">' .
-					'<span class="icon icon-twitter"></span> ' . __( 'YARPP on Twitter', 'yet-another-related-posts-plugin' ) .
+				'<a href="https://x.com/yarpp" target="_blank">' .
+					'<span class="icon icon-x"></span> ' . __( 'YARPP on X', 'yet-another-related-posts-plugin' ) .
 				'</a>' .
 			'</li>' .
 			'<li>' .

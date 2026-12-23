@@ -11,13 +11,12 @@ class YARPP_Meta_Box {
 		global $yarpp;
 		$this->yarpp         = $yarpp;
 		$this->template_text =
-			sprintf(__(
-			'This advanced option gives you full power to easily customize the look and feel of YARPP.' . ' ' .
-			'YARPP Custom Templates are written in PHP and saved in your active theme folder.' . ' ' .
-			'%1$sLearn more about YARPP Custom Templates%2$s.',
-			'yet-another-related-posts-plugin'
-			),
-			'<a href="https://wordpress.org/plugins/yet-another-related-posts-plugin/#installation" target="_blank">', '</a>');
+			sprintf(
+				/* translators: 1: opening link tag, 2: closing link tag */
+				__( 'This advanced option gives you full power to easily customize the look and feel of YARPP. YARPP Custom Templates are written in PHP and saved in your active theme folder. %1$sLearn more about YARPP Custom Templates%2$s.', 'yet-another-related-posts-plugin' ),
+				'<a href="https://wordpress.org/plugins/yet-another-related-posts-plugin/#installation" target="_blank">',
+				'</a>'
+			);
 	}
 
 	private function offer_copy_templates() {
@@ -92,26 +91,26 @@ class YARPP_Meta_Box {
 
 		echo "<div class='yarpp_form_row yarpp_form_select'><div class='yarpp_form_label'>{$desc}</div><div>";
 		echo "<select name='weight[{$option}]'>";
-		echo "<option {$fulltext} value='no'" . ( ( ! $weight ) ? ' selected="selected"' : '' ) . '  >' . __( 'do not consider', 'yet-another-related-posts-plugin' ) . '</option>';
-		echo "<option {$fulltext} value='consider'" . ( ( $weight == 1 ) ? ' selected="selected"' : '' ) . '  > ' . __( 'consider', 'yet-another-related-posts-plugin' ) . '</option>';
-		echo "<option {$fulltext} value='consider_extra'" . ( ( $weight > 1 ) ? ' selected="selected"' : '' ) . '  > ' . __( 'consider with extra weight', 'yet-another-related-posts-plugin' ) . '</option>';
+		echo "<option {$fulltext} value='no'" . ( ( ! $weight ) ? ' selected="selected"' : '' ) . '  >' . esc_html__( 'do not consider', 'yet-another-related-posts-plugin' ) . '</option>';
+		echo "<option {$fulltext} value='consider'" . ( ( $weight == 1 ) ? ' selected="selected"' : '' ) . '  > ' . esc_html__( 'consider', 'yet-another-related-posts-plugin' ) . '</option>';
+		echo "<option {$fulltext} value='consider_extra'" . ( ( $weight > 1 ) ? ' selected="selected"' : '' ) . '  > ' . esc_html__( 'consider with extra weight', 'yet-another-related-posts-plugin' ) . '</option>';
 		echo '</select>';
 		echo '</div></div>';
 	}
 
 	public function displayorder( $option, $class = null ) {
 		echo "<div class='yarpp_form_row yarpp_form_select $class'><div class='yarpp_form_label'>";
-			_e( 'Order results:', 'yet-another-related-posts-plugin' );
+			esc_html_e( 'Order results:', 'yet-another-related-posts-plugin' );
 			echo "</div><div><select name='" . esc_attr( $option ) . "' id='" . esc_attr( $option ) . "'>";
 				$order = yarpp_get_option( $option );
 		?>
-				<option value="score DESC" <?php echo ( $order == 'score DESC' ? ' selected="selected"' : '' ); ?>><?php _e( 'score (high relevance to low)', 'yet-another-related-posts-plugin' ); ?></option>
-				<option value="score ASC" <?php echo ( $order == 'score ASC' ? ' selected="selected"' : '' ); ?>><?php _e( 'score (low relevance to high)', 'yet-another-related-posts-plugin' ); ?></option>
-				<option value="post_date DESC" <?php echo ( $order == 'post_date DESC' ? ' selected="selected"' : '' ); ?>><?php _e( 'date (new to old)', 'yet-another-related-posts-plugin' ); ?></option>
-				<option value="post_date ASC" <?php echo ( $order == 'post_date ASC' ? ' selected="selected"' : '' ); ?>><?php _e( 'date (old to new)', 'yet-another-related-posts-plugin' ); ?></option>
-				<option value="post_title ASC" <?php echo ( $order == 'post_title ASC' ? ' selected="selected"' : '' ); ?>><?php _e( 'title (alphabetical)', 'yet-another-related-posts-plugin' ); ?></option>
-				<option value="post_title DESC" <?php echo ( $order == 'post_title DESC' ? ' selected="selected"' : '' ); ?>><?php _e( 'title (reverse alphabetical)', 'yet-another-related-posts-plugin' ); ?></option>
-				<option value="rand" <?php echo ( $order == 'rand' ? ' selected="selected"' : '' ); ?>><?php _e( 'random', 'yet-another-related-posts-plugin' ); ?></option>
+				<option value="score DESC" <?php echo ( $order == 'score DESC' ? ' selected="selected"' : '' ); ?>><?php esc_html_e( 'score (high relevance to low)', 'yet-another-related-posts-plugin' ); ?></option>
+				<option value="score ASC" <?php echo ( $order == 'score ASC' ? ' selected="selected"' : '' ); ?>><?php esc_html_e( 'score (low relevance to high)', 'yet-another-related-posts-plugin' ); ?></option>
+				<option value="post_date DESC" <?php echo ( $order == 'post_date DESC' ? ' selected="selected"' : '' ); ?>><?php esc_html_e( 'date (new to old)', 'yet-another-related-posts-plugin' ); ?></option>
+				<option value="post_date ASC" <?php echo ( $order == 'post_date ASC' ? ' selected="selected"' : '' ); ?>><?php esc_html_e( 'date (old to new)', 'yet-another-related-posts-plugin' ); ?></option>
+				<option value="post_title ASC" <?php echo ( $order == 'post_title ASC' ? ' selected="selected"' : '' ); ?>><?php esc_html_e( 'title (alphabetical)', 'yet-another-related-posts-plugin' ); ?></option>
+				<option value="post_title DESC" <?php echo ( $order == 'post_title DESC' ? ' selected="selected"' : '' ); ?>><?php esc_html_e( 'title (reverse alphabetical)', 'yet-another-related-posts-plugin' ); ?></option>
+				<option value="rand" <?php echo ( $order == 'rand' ? ' selected="selected"' : '' ); ?>><?php esc_html_e( 'random', 'yet-another-related-posts-plugin' ); ?></option>
 				<?php
 				echo '</select></div></div>';
 	}

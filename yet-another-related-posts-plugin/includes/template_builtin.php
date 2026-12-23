@@ -7,6 +7,10 @@
  * More information on the custom templates is available at http://mitcho.com/blog/projects/yarpp-3-templates/
 */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $options = array(
 	'before_title',
 	'after_title',
@@ -32,7 +36,7 @@ if ( have_posts() ) {
 		$title   = get_the_title();
 		$round   = round( (float) get_the_score(), 1 );
 		$score   = ( current_user_can( 'manage_options' ) && $domain !== 'rss' && ! is_admin() )
-					? ' (<abbr style="cursor: help;" title="' . sprintf( __( '%f is the YARPP match score between the current entry and this related entry. You are seeing this value because you are logged in to WordPress as an administrator. It is not shown to regular visitors.', 'yet-another-related-posts-plugin' ), $round ) . '">' . $round . '</abbr>)'
+					? ' (<abbr style="cursor: help;" title="' . sprintf( /* translators: %f: match score, a number */ __( '%f is the YARPP match score between the current entry and this related entry. You are seeing this value because you are logged in to WordPress as an administrator. It is not shown to regular visitors.', 'yet-another-related-posts-plugin' ), $round ) . '">' . $round . '</abbr>)'
 					: null;
 		$output .=
 		$before_title .
